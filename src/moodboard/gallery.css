@@ -1,0 +1,578 @@
+.board-gallery {
+  --paper: #f9d59a;
+  --cream: #fff8ec;
+  --edge: #b4763266;
+  --accent: #8b5a2b;
+  --muted: #6f5647;
+  --red: #991b1b;
+  --shade: 0 2px 8px #2c181014;
+  padding-bottom: 5rem;
+}
+.board-gallery .studio-nav {
+  margin-bottom: 18px;
+}
+.gallery-tools,
+.gallery-tools .tool,
+.gallery-empty .tool,
+.gallery-search,
+.gallery-search button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gallery-tools .tool,
+.gallery-empty .tool,
+.gallery-search button {
+  height: 44px;
+  padding: 0 20px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 12px;
+  transition:
+    background 0.25s,
+    border-color 0.25s,
+    transform 0.25s,
+    box-shadow 0.25s;
+}
+.gallery-tools .tool:not([aria-pressed='true']),
+.gallery-empty .tool,
+.gallery-search button {
+  color: #5d4037;
+  border: 1px solid #8d6e634d;
+  background: var(--paper);
+  box-shadow: 0 4px 10px #5d403714;
+}
+.gallery-tools .tool:not([aria-pressed='true']):hover,
+.gallery-empty .tool:hover,
+.gallery-search button:hover {
+  color: var(--ink);
+  background: #f2c98a;
+  border-color: #5d4037;
+  box-shadow: 0 6px 14px #5d403726;
+  transform: translateY(-2px);
+}
+.gallery-search {
+  min-width: 0;
+  position: relative;
+  margin-left: auto;
+  color: #5d4037;
+}
+.gallery-search input {
+  width: 44px;
+  min-width: 0;
+  padding: 0 12px;
+  height: 44px;
+  border: 1px solid #5d4037;
+  border-radius: 22px;
+  background: var(--paper);
+  font-size: 0.95rem;
+  opacity: 0;
+  box-shadow: 0 4px 12px #2c181014;
+  transition:
+    width 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.3s,
+    padding 0.4s;
+}
+.gallery-search span {
+  position: absolute;
+  left: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+}
+.gallery-search button {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+  position: absolute;
+  right: 0;
+}
+.gallery-search button:hover {
+  transform: scale(1.05);
+}
+.gallery-search:where(:focus-within, :has(input:not(:placeholder-shown)))
+  input {
+  width: 380px;
+  opacity: 1;
+  padding: 0 46px 0 132px;
+  outline: none;
+}
+.gallery-search:is(:focus-within, :has(input:not(:placeholder-shown))) span {
+  opacity: 1;
+  z-index: 1;
+  transition: opacity 0.25s 0.18s;
+}
+.gallery-search:is(:focus-within, :has(input:not(:placeholder-shown))) button {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+}
+.gallery-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 420px;
+  padding: 60px 50px;
+  margin: 80px auto;
+  background: var(--paper);
+  color: var(--muted);
+  text-align: center;
+  border-radius: 20px;
+  border: 1px solid var(--edge);
+  box-shadow:
+    0 2px 8px #2c18101f,
+    inset 0 1px 0 #ffffff8c;
+}
+.gallery-empty > svg {
+  filter: drop-shadow(0 2px 4px #0001);
+}
+.gallery-empty h3 {
+  margin: 20px 0 12px;
+  font: 600 22px/1.3 var(--font-display);
+  color: #5d4037;
+}
+.gallery-empty p {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--accent);
+  opacity: 0.85;
+}
+.gallery-empty .tool {
+  margin: 24px auto 0;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  align-items: start;
+  gap: 28px;
+  padding-top: 40px;
+}
+.gallery-board {
+  min-width: 0;
+  position: relative;
+  border-radius: 16px;
+  border: 1px solid var(--edge);
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: var(--shade);
+  transition:
+    transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.2s,
+    box-shadow 0.22s;
+}
+.gallery-board:is(:hover, :focus-within) {
+  transform: translateY(-5px);
+  border-color: var(--accent);
+  box-shadow: 0 6px 18px #2c18101c;
+}
+.gallery-board::after {
+  content: '';
+  display: block;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.gallery-board h3 {
+  font-size: 0.93rem;
+  line-height: 1.5;
+  margin: 14px 16px 6px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.gallery-board:has(a:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.gallery-board h3 a {
+  outline: none;
+}
+.gallery-board h3 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.gallery-board p {
+  margin: 0 16px 16px;
+  color: #4e372c;
+  font-size: 0.68rem;
+}
+.gallery-board p,
+.gallery-overlay span,
+.gallery-options,
+.gallery-restore {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.gallery-thumb {
+  height: 175px;
+  display: grid;
+  place-items: center;
+  background: #fce7c3;
+  border-bottom: 1px solid var(--edge);
+  position: relative;
+  overflow: hidden;
+}
+.gallery-thumb > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background:
+    linear-gradient(#e2ad6cd9, #e2ad6cd9), url('/art/paper-grain.webp');
+}
+.gallery-fragment {
+  height: 100%;
+  padding: 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.gallery-placeholder {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+.gallery-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 14px;
+  background: linear-gradient(to top, #2c181073, transparent 55%);
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.gallery-overlay span,
+.gallery-options button,
+.gallery-restore {
+  background: var(--cream);
+  box-shadow: var(--shade);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 20px;
+}
+.gallery-options,
+.gallery-restore {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+}
+.gallery-options {
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity 0.18s,
+    transform 0.18s;
+}
+.gallery-options button {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  width: 30px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 0;
+}
+.gallery-options button:last-child {
+  color: var(--red);
+}
+.gallery-purge {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  color: var(--red);
+  padding: 8px;
+  background: var(--cream);
+  border-radius: 8px;
+}
+.gallery-options button:hover {
+  border-color: currentColor;
+  background: #f5e2d7;
+}
+.gallery-board:is(:hover, :focus-within)::after,
+.gallery-board:is(:hover, :focus-within)
+  :is(.gallery-overlay, .gallery-options) {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* The expanding ring and the button stay centered at the same point. */
+.gallery-add {
+  position: fixed;
+  right: 110px;
+  bottom: 110px;
+  translate: 50% 50%;
+  width: 100px;
+  height: 100px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: #2c1810;
+  color: white;
+  border: 12px solid var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 14px 36px #2c181024;
+  transition:
+    width 0.28s,
+    height 0.28s,
+    border-width 0.28s;
+}
+.gallery-add:hover {
+  width: 128px;
+  height: 128px;
+  border-width: 14px;
+}
+.gallery-add::before,
+.gallery-add::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  pointer-events: none;
+  border-radius: 50%;
+  border: 12px solid #8b5a2b52;
+  animation: gallery-pulse 2.6s ease-out infinite;
+}
+.gallery-add::after {
+  animation-delay: 1.3s;
+}
+@keyframes gallery-pulse {
+  from {
+    opacity: 0.52;
+  }
+  65% {
+    transform: scale(1.72);
+    opacity: 0.14;
+  }
+  to {
+    transform: scale(1.88);
+    opacity: 0;
+  }
+}
+
+.dialog.gallery-dialog {
+  width: min(600px, 92vw);
+  padding: 0;
+  background: linear-gradient(146deg, #ffe4c0b3 29%, #efc4986b), #eec083;
+  border: 1px solid #2c181026;
+  border-radius: 16px;
+  box-shadow: 0 12px 48px #2c181026;
+  animation: gallery-fade 0.225s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes gallery-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* A light parchment wash that softly blurs the page behind the dialog. */
+.gallery-dialog::backdrop {
+  background: #eac79d99;
+  backdrop-filter: blur(4px);
+  animation: gallery-fade 0.225s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.gallery-dialog form {
+  padding: 20px 24px 24px;
+}
+.gallery-dialog header,
+.gallery-dialog footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.gallery-dialog header button {
+  align-self: start;
+  color: var(--muted);
+  transition:
+    transform 0.3s,
+    color 0.2s;
+}
+.gallery-dialog header button:hover {
+  transform: rotate(90deg);
+  color: var(--red);
+}
+.gallery-dialog h2 {
+  font: 600 1.1rem/1.6 var(--font-sans);
+  color: #2c1810;
+}
+.gallery-dialog p {
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.gallery-dialog header p {
+  margin: 0;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+}
+.gallery-dialog label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 7px;
+  margin: 12px 0 32px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.gallery-dialog label span {
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  letter-spacing: 0.09em;
+}
+.gallery-dialog label small {
+  font-size: 0.7rem;
+}
+.gallery-dialog .over {
+  color: var(--red);
+}
+.gallery-dialog input {
+  grid-column: 1/-1;
+  min-width: 0;
+  background: #ffffff99;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 0 16px;
+  height: 56px;
+  color: var(--ink);
+  font-weight: 400;
+  outline-offset: -2px;
+  transition: outline-color 0.15s;
+}
+.gallery-dialog input:focus {
+  outline: 2px solid #4e342e;
+}
+.gallery-dialog input[aria-invalid='true'] {
+  outline: 2px solid var(--red);
+}
+.gallery-dialog footer {
+  justify-content: flex-end;
+}
+.gallery-dialog footer button {
+  border-radius: 10px;
+  min-height: 38px;
+  font-size: 0.875rem;
+  padding: 6px 30px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #5d4037;
+  border: 1px solid #5d403733;
+  transition:
+    background 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.gallery-dialog footer button:hover {
+  background: #5d40370d;
+  border-color: #5d4037;
+}
+.gallery-dialog footer [type='submit'] {
+  background: linear-gradient(145deg, #2c1810, #3e2723);
+  color: var(--cream);
+  box-shadow: 0 4px 12px #2c181033;
+  padding-inline: 32px;
+}
+.gallery-dialog footer [type='submit']:enabled:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px #2c18104d;
+  background: #4e342e;
+}
+.dialog.gallery-dialog.removing {
+  text-align: center;
+  width: min(90vw, 380px);
+  background: var(--cream);
+}
+.gallery-dialog.removing form > svg {
+  margin: 8px auto 16px;
+  border: 1px solid;
+  border-radius: 14px;
+  padding: 14px;
+  background: #f5e2d7;
+  color: var(--red);
+}
+.gallery-dialog.removing h2 {
+  font: 700 1.05rem var(--font-display);
+}
+.gallery-dialog.removing p {
+  margin: 8px auto 24px;
+  overflow-wrap: anywhere;
+}
+.gallery-dialog.removing footer button {
+  flex: 1;
+  padding-inline: 4px;
+}
+.gallery-dialog.removing footer [type='submit'] {
+  background: var(--red);
+}
+@media (hover: none) {
+  .gallery-options {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .gallery-options button {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (max-width: 640px) {
+  .gallery-add,
+  .gallery-add:hover {
+    right: 54px;
+    bottom: 60px;
+    width: 66px;
+    height: 66px;
+    border-width: 8px;
+  }
+  .gallery-add::before,
+  .gallery-add::after {
+    inset: -8px;
+    border-width: 8px;
+  }
+  .gallery-tools {
+    flex-wrap: wrap;
+  }
+  .gallery-tools .gallery-search {
+    width: 100%;
+    order: -1;
+  }
+  .gallery-tools .gallery-search input {
+    width: 100%;
+    opacity: 1;
+    padding: 0 46px 0 16px;
+  }
+  .gallery-search span {
+    display: none;
+  }
+  .gallery-tools .gallery-search button {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .gallery-empty {
+    margin: 36px auto;
+    padding: 36px 20px;
+  }
+  .gallery-empty .tool {
+    font-size: 0.82rem;
+    padding-inline: 12px;
+  }
+  .gallery-dialog footer button,
+  .gallery-dialog footer [type='submit'] {
+    padding-inline: 12px;
+  }
+  .gallery-grid {
+    padding-top: 20px;
+    gap: 16px;
+  }
+}

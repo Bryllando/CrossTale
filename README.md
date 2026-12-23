@@ -1,8 +1,8 @@
 # CrossTale
 
-CrossTale is a private, browser-based writing studio that takes a writer from naming a first novel to laying out a finished book.
+CrossTale is a browser-based writing studio that takes a writer from naming a first novel to laying out a finished book.
 
-> I built CrossTale to explore the capabilities and limits of [REA](https://github.com/morluto/rea). I have no plans to release the system publicly or publish its source code. This repository contains only this overview and the artwork.
+> I built CrossTale to explore the capabilities and limits of [REA](https://github.com/morluto/rea). I keep the source code here as a public backup of that experiment. I have no plans to launch CrossTale as a public service.
 
 <p align="center">
   <img src="assets/mountain-trail.png" width="720" alt="A lone traveler follows a winding trail through pine trees toward a snow-covered mountain, illustrated in sepia.">
@@ -27,3 +27,23 @@ I wanted to see how much of a writing workflow I could understand from a browser
 | Where does the evidence end? | A browser can show that a draft reappears after a reload. That alone cannot tell me how another service stores it or handles conflicting edits. I built and tested those parts locally. |
 
 The local tests describe CrossTale. They make no claims about another application's private features or backend.
+
+## Restore the project locally
+
+The React and TypeScript frontend lives in `src/`. The Rust server in `server/` uses Axum to serve the built app and its API. It creates a SQLite database on first launch.
+
+Install Node.js 22.12 or newer, stable Rust with Cargo, and a C compiler for bundled SQLite. From a terminal, run the following commands.
+
+```sh
+git clone https://github.com/Bryllando/CrossTale.git
+cd CrossTale
+npm ci
+npm run build
+npm start
+```
+
+Open [the local studio](http://127.0.0.1:8787/studio) and create a local account. For frontend development, keep the server running and start `npm run dev` in a second terminal.
+
+**Back up your writing separately.** This repository includes the source, dependency lockfiles, database schema and tests. Accounts and manuscripts live in `data/crosstales.sqlite3` by default. Stop the server before copying or restoring the `data/` directory. Keep that directory and any local environment files private.
+
+To check a restored copy, run `npm run test:chapters` for chapter and scene behavior, `npm run test:api` for the local API, and `node scripts/rust.mjs test` for Rust tests.

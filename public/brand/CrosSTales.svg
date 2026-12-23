@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 656 656" role="img" aria-labelledby="title">
+  <title id="title">CrosSTales — crossed swords above a rock</title>
+  <rect width="656" height="656" rx="135" fill="#FFFFFF"/>
+  <g fill="#151515" transform="translate(-212 -257)">
+    <!-- Rear sword: the central gap separates it from the foreground blade. -->
+    <circle cx="386" cy="379" r="30"/>
+    <path d="M373 396 L398 378 L461 446 L498 419 Q502 416 506 421 L515 435 Q519 440 513 444 L481 469 L537 517 L499 554 L440 492 L402 517 Q398 520 394 515 L386 503 Q383 499 388 495 L430 467 Z"/>
+    <path d="M592 572 L677 650 Q683 656 687 666 L711 734 L644 702 Q636 699 631 692 L553 609 Z"/>
+    <!-- Foreground sword. -->
+    <circle cx="704" cy="379" r="30"/>
+    <path d="M689 379 L716 399 L661 467 L703 496 Q708 500 705 505 L696 516 Q693 521 688 517 L652 492 L458 692 Q454 697 445 702 L377 735 L406 660 Q409 653 416 647 L610 462 L580 440 Q575 437 579 432 L588 419 Q591 415 597 420 L632 445 Z"/>
+    <!-- Rock silhouette, reconstructed where the shortcut badge obscured it. -->
+    <path d="M327 861 L416 780 Q428 768 441 768 L514 786 L551 824 L522 777 L462 757 L481 739 Q486 735 497 731 L546 722 Q553 721 563 726 L617 762 Q624 766 637 767 L665 770 Q674 772 683 780 Q724 817 754 861 Z"/>
+  </g>
+</svg>

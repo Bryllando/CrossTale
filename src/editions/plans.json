@@ -1,0 +1,5 @@
+{
+  "wanderer": { "name": "Wanderer", "price": 0, "novels": 3, "characters": 50, "boards": 5, "history": "7 days" },
+  "storyteller": { "name": "Storyteller", "price": 149, "novels": 30, "characters": 500, "boards": 100, "history": "90 days" },
+  "legend": { "name": "Legend", "price": 2500, "novels": null, "characters": null, "boards": null, "history": "3 months" }
+}

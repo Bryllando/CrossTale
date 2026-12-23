@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#e8b97a" />
+    <link rel="preload" as="image" href="/brand/swords.svg" />
+    <link rel="stylesheet" href="/src/cover.css" />
+    <script>
+      // A missing entry bundle cannot be handled by a React error boundary.
+      window.addEventListener('error', function onEntryError(event) {
+        if (!(event.target instanceof HTMLScriptElement) || event.target.type !== 'module') return
+        const failed = () => {
+          const cover = document.getElementById('studio-cover')
+          if (!cover || cover.dataset.phase || document.getElementById('root').childElementCount) return
+          cover.hidden = false
+          document.getElementById('root').inert = true
+          document.documentElement.classList.add('opening-studio')
+          cover.dataset.phase = 'error'
+          cover.querySelector('img').src = '/brand/swords.svg'
+          cover.querySelector('[role=status]').textContent = 'Unable to load the studio'
+          const retry = cover.querySelector('a')
+          retry.textContent = 'Reload and try again'
+          retry.hidden = false
+        }
+        if (document.readyState === 'loading')
+          document.addEventListener('DOMContentLoaded', failed, {once:true})
+        else failed()
+      }, true)
+    </script>
+    <meta
+      name="description"
+      content="CrosSTales is a writing studio for planning novels, drafting chapters, and mapping the people in your story."
+    />
+    <link rel="icon" href="/brand/CrosSTales.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/brand/CrosSTales.svg" />
+    <link rel="apple-touch-icon" href="/brand/CrosSTales.png" />
+    <title>CrosSTales — The writing studio</title>
+  </head>
+  <body>
+    <noscript>Enable JavaScript to open CrosSTales.</noscript>
+    <div id="studio-cover" hidden>
+      <div class="cover-emblem" aria-hidden="true">
+        <img width="120" height="120" src="/brand/swords.svg" alt="" />
+      </div>
+      <div class="cover-wordmark">CrosSTales</div>
+      <div role="status" aria-live="polite">Loading...</div>
+      <a href="" hidden>Taking longer than expected. Reload the studio</a>
+    </div>
+    <div id="root"></div>
+    <script>
+      // Slow initial downloads need a fallback even before React can run.
+      if (/^\/(home|dashboard|novel|novels|library|designs|globalnotes|community|onboarding|profile|plans|studio|signin|signup)(\/|$)/.test(location.pathname)) {
+        const cover = document.getElementById('studio-cover')
+        const root = document.getElementById('root')
+        window.setTimeout(() => {
+          if (cover.dataset.phase || root.childElementCount) return
+          cover.hidden = false
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const art = cover.querySelector('img')
+            art.onerror = () => {
+              art.onerror = null
+              art.src = '/brand/swords.svg'
+            }
+            art.src = '/brand/CrosSTales-Loop.svg'
+          }
+          root.inert = true
+          document.documentElement.classList.add('opening-studio')
+        }, 160)
+        window.setTimeout(() => {
+          if (!cover.hidden && !cover.dataset.phase) cover.querySelector('a').hidden = false
+        }, 15000)
+      }
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

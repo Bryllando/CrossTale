@@ -1,0 +1,248 @@
+@import 'tailwindcss' source(none);
+@source "./";
+@theme {
+  --color-ink: #321f16;
+  --color-parchment: #fff8ed;
+  --color-leather: #89592d;
+  --font-sans: 'Poppins', sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+}
+:root {
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: #fff8ed;
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+a,
+input,
+textarea,
+select {
+  font: inherit;
+}
+button,
+a {
+  touch-action: manipulation;
+}
+button:not(:disabled),
+summary {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #ad772f;
+  outline-offset: 4px;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid #985e2b;
+  outline-offset: 2px;
+}
+h1,
+h2,
+h3,
+.book-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.15;
+}
+h1 {
+  font-size: clamp(2.4rem, 4vw, 4.4rem);
+}
+h2 {
+  font-size: clamp(1.7rem, 2.6vw, 2.85rem);
+}
+h3 {
+  font-size: 1.45rem;
+}
+button {
+  color: inherit;
+}
+a {
+  text-decoration: none;
+  color: inherit;
+}
+.brand {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+.brand img {
+  mix-blend-mode: multiply;
+  object-fit: contain;
+}
+.brand-light {
+  color: #f6e8d6;
+}
+.brand-light img {
+  mix-blend-mode: screen;
+  filter: invert(1);
+}
+.rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  font-family: Georgia, serif;
+  color: #b86a25;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.rule span {
+  width: 4.5rem;
+  height: 1px;
+  background: #deb38a;
+}
+.primary,
+.outline,
+.book-action,
+.start-small,
+.start-writing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  font-weight: 600;
+  transition:
+    background 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.primary,
+.book-action {
+  background: #89592d;
+  color: white;
+  border-radius: 0.6rem;
+  padding: 0.72rem 1.2rem;
+}
+.primary:hover,
+.book-action:hover {
+  background: #73471f;
+}
+.outline,
+.actions button:not(.primary) {
+  border: 1px solid #bc9b76;
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.85rem;
+  background: #fff8eb;
+  color: #5e4029;
+}
+.outline:hover {
+  background: #f4e4cc;
+}
+.text-link,
+.switch-copy button,
+.forgot {
+  color: #895829;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+.fields {
+  display: grid;
+  gap: 1rem;
+}
+.fields label,
+.inline-field {
+  display: grid;
+  gap: 0.38rem;
+  text-align: left;
+  font-size: 0.91rem;
+  font-weight: 600;
+}
+.fields input,
+.fields select,
+.fields textarea,
+.finder,
+.search-label input,
+.inline-field select {
+  width: 100%;
+  background: #fffcf6;
+  border: 1px solid #cfb999;
+  border-radius: 0.48rem;
+  padding: 0.62rem 0.8rem;
+  color: var(--color-ink);
+  font-weight: 400;
+}
+.fields textarea {
+  resize: vertical;
+}
+.fields small {
+  font-weight: 400;
+}
+.error {
+  background: #fff0e8;
+  color: #8a301f;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.4rem;
+  font-size: 0.9rem;
+}
+.dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(92vw, 33rem);
+  max-height: 88dvh;
+  overflow: auto;
+  border: 1px solid #b89163;
+  border-radius: 0.95rem;
+  padding: clamp(1.3rem, 3vw, 2.2rem);
+  background: #fff8ed;
+  color: #362317;
+  box-shadow: 0 24px 90px #1b10094a;
+}
+.dialog::backdrop {
+  background: #25190fb5;
+}
+.dialog h2 {
+  font-size: 1.75rem;
+}
+.close {
+  font-size: 1.7rem;
+  line-height: 1;
+  width: 2rem;
+  height: 2rem;
+}
+.actions {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.load-page {
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+.outline:not(:focus-visible) {
+  outline: none;
+}

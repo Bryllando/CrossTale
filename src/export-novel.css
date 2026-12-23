@@ -1,0 +1,318 @@
+dialog.dialog.export-novel {
+  --export-ink: #2c1810;
+  --export-muted: #2c1810a8;
+  --export-rule: 1px solid #2c181014;
+  --export-copy: Inter, sans-serif;
+  --export-gutter: 24px;
+  width: min(600px, 94vw);
+  max-height: 94dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  color: var(--export-ink);
+  background: linear-gradient(150deg, #fbdcb4, #f2c792);
+  box-shadow: 0 15px 48px #502c1336;
+  overscroll-behavior: contain;
+  animation: novel-export-in .2s ease;
+}
+dialog.dialog.export-novel::backdrop {
+  background: #ebcfab72;
+  backdrop-filter: blur(5px);
+}
+.export-novel > div:first-child {
+  padding: 22px var(--export-gutter) 18px;
+  border-bottom: var(--export-rule);
+  margin: 0;
+  align-items: center;
+}
+.export-novel > div:first-child > div {
+  min-width: 0;
+}
+.export-novel h2 {
+  font: 700 1.05rem/1.2 var(--font-sans);
+  letter-spacing: normal;
+}
+.export-novel .dialog-subtitle {
+  margin: 1px 0 0;
+  font: .75rem/1.25 var(--export-copy);
+  color: var(--export-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.export-novel .close {
+  flex: none;
+  color: #2c181070;
+  font: 24px/1 sans-serif;
+  border-radius: 50%;
+  transition: background .15s, color .15s;
+}
+.export-novel .close:hover {
+  background: #2c181012;
+  color: var(--export-ink);
+}
+.export-progress, .export-progress ol, .export-progress li, .export-progress small {
+  display: flex;
+  align-items: center;
+}
+.export-progress {
+  justify-content: space-between;
+  padding: 14px var(--export-gutter) 0;
+  font: 500 .75rem var(--export-copy);
+}
+.export-progress li {
+  gap: 6px;
+  color: #2c181078;
+}
+.export-progress li + li::before {
+  content: '';
+  margin: 0 8px;
+  width: 28px;
+  height: 1px;
+  background: #2c181024;
+}
+.export-progress b {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: .65rem;
+  background: #2c18101a;
+  transition: background .25s;
+}
+.export-progress [aria-current] {
+  font-weight: 600;
+  color: var(--export-ink);
+}
+.export-progress .complete {
+  color: #8b5a2b;
+}
+.export-progress [aria-current] b, .export-progress .complete b {
+  background: currentColor;
+}
+.export-progress b span {
+  color: white;
+}
+.export-progress small {
+  gap: 6px;
+  background: #2c18100a;
+  border: var(--export-rule);
+  border-radius: 20px;
+  padding: 4px 10px 4px 6px;
+  font-size: .66rem;
+  color: var(--export-muted);
+}
+.export-progress small svg {
+  color: #8b5a2b;
+}
+.export-stage {
+  display: grid;
+  gap: 14px;
+  padding: 18px var(--export-gutter) 24px;
+  animation: novel-export-in .22s ease;
+}
+@keyframes novel-export-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+.export-stage h3 {
+  font: 600 .87rem/1.5 var(--font-sans);
+  outline: none;
+}
+.export-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.export-options button {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  gap: 3px;
+  padding: 12px 14px;
+  background: #ffffff40;
+  border: 1px solid #2c18101f;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: .82rem;
+  transition: background .2s, border-color .2s, box-shadow .2s, transform .2s;
+}
+.export-options button:hover {
+  transform: translateY(-1px);
+  background: #ffffff80;
+  border-color: #2c181059;
+  box-shadow: 0 3px 10px #2c181017;
+}
+.export-options button[aria-pressed=true] {
+  border-color: var(--export-ink);
+  background: #2c18100f;
+  box-shadow: 0 0 0 2.5px #2c181026;
+}
+.export-options small {
+  font: .7rem/1.3 var(--export-copy);
+  color: var(--export-muted);
+}
+.export-include {
+  border: var(--export-rule);
+  border-radius: 10px;
+  background: #2c18100a;
+  padding: 10px 14px;
+}
+.export-include p {
+  margin-bottom: 6px;
+  color: var(--export-muted);
+  text-transform: uppercase;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+.export-include > div, .export-include label {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.export-include label {
+  min-height: 38px;
+  gap: 11px;
+  color: #3e2723;
+  cursor: pointer;
+}
+.export-include input {
+  width: 16px;
+  height: 16px;
+  accent-color: #8b5a2b;
+  cursor: pointer;
+}
+.export-options.formats button {
+  gap: 7px;
+  padding-block: 13px 11px;
+  min-height: 99px;
+}
+.export-options.formats button > small {
+  line-height: 1.4;
+}
+.export-format b {
+  color: #5d3a1a;
+  font: 700 .54rem/1.4 var(--font-sans);
+  text-transform: uppercase;
+  background: #8b5a2b1a;
+  padding: 3px 5px;
+  border-radius: 5px;
+}
+.export-format svg {
+  flex: none;
+  color: #8b5a2b;
+}
+.export-format {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  font-size: .84rem;
+  font-weight: 700;
+}
+.export-format > svg:first-child {
+  padding: 7px;
+  border-radius: 8px;
+  color: #5d4037;
+  background: #2c181012;
+}
+.export-format small {
+  display: block;
+  font-size: .67rem;
+}
+.export-format span {
+  flex: 1;
+}
+.export-format:has(b) {
+  gap: 5px;
+}
+.export-format:has(b) small {
+  font-size: .63rem;
+}
+@media (max-width: 639px) {
+  .export-format { flex-wrap: wrap; }
+}
+.export-stage footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  border-top: var(--export-rule);
+  margin-top: 14px;
+  padding-top: 18px;
+}
+.export-stage footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #ffffff4d;
+  border: 1px solid #2c181026;
+  border-radius: 24px;
+  color: #4e342e;
+  padding: 8px 20px;
+  font: 500 .82rem/1.75 var(--font-sans);
+  box-shadow: 0 2px 4px #2c18100d;
+  transition: transform .2s, background .2s, box-shadow .2s;
+}
+.export-stage footer button:hover:enabled {
+  transform: translateY(-1px);
+  background: #ffffffb3;
+}
+.export-stage footer button:last-child {
+  padding-inline: 24px;
+  background: linear-gradient(135deg, #3e2316, #24140c);
+  box-shadow: 0 4px 14px #2c181040, inset 0 1px 1px #ffffff1a;
+  border-color: #ffffff1a;
+  color: #f7f3e8;
+  font-weight: 600;
+  letter-spacing: .3px;
+}
+.export-stage footer button:last-child:hover:enabled {
+  background: #3e2316;
+  box-shadow: 0 6px 20px #2c18104d;
+}
+.export-result {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  text-align: center;
+  min-height: 240px;
+  overflow-wrap: anywhere;
+}
+.export-result > svg {
+  padding: 18px;
+  background: #8b5a2b17;
+  border-radius: 50%;
+  color: #8b5a2b;
+}
+.export-result h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.export-result p {
+  color: var(--export-muted);
+  font: .75rem/1.5 var(--export-copy);
+}
+@media (max-width: 580px) {
+  dialog.dialog.export-novel { --export-gutter: 16px; }
+  .export-progress small { display: none; }
+  .export-progress ol { width: 100%; justify-content: space-between; }
+  .export-progress li + li::before { display: none; }
+  .export-options { grid-template-columns: 1fr; }
+  .export-options button { padding-block: 9px; }
+  .export-include label { font-size: .81rem; gap: 6px; }
+  .export-include > div { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .export-stage footer button, .export-stage footer button:last-child { padding-inline: 12px; }
+  .export-stage footer { gap: 8px; margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.dialog.export-novel, dialog.dialog.export-novel * {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
+}

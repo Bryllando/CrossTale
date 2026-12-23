@@ -1,0 +1,92 @@
+.writing.workspace .workspace-main { width: 100%; padding: 0 54px 0 0 }
+.writing .chapter-layout:not(.focus-mode) {
+  grid-template-columns: clamp(198px,19vw,270px) minmax(0,1fr); gap: 0;
+}
+.writing .chapter-list {
+  padding: 14px 12px;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: auto;
+  align-content: start;
+  background: #f9cc8be6;
+  border-right: 1px solid #8558252b;
+}
+.back-chapters {
+  display: flex; align-items: center; gap: 10px;
+  text-align: left; padding: 6px 6px 14px;
+  border-bottom: 1px solid #844c232b; font-size: .7rem;
+}
+.back-chapters b { display: block; font-size: .9rem }
+.writing .chapter-list .finder { font-size: .8rem; background: #ffe6be85; padding: .6rem }
+.writing .chapter-list .outline { padding: .55rem; font-size:.78rem; border-style:dashed }
+.writing .chapter-item {
+  padding: .65rem; background: transparent;
+  border: 1px solid transparent; font-size: .82rem;
+}
+.writing .chapter-item:hover { background:#fff4c73b }
+.writing .chapter-item.active { background:#98633221; border-color:#89593747 }
+.writing .chapter-item strong { font: 600 .93rem var(--font-sans) }
+.writing .chapter-item small { font-size:.69rem }
+.writing .workspace-main .studio-nav {
+  position:fixed; inset:0 0 0 auto; z-index:5;
+  width:46px; background:#f6c889;
+  display:flex; flex-direction:column;
+  border:0; gap:0; padding:12px 0; align-items:center;
+  box-shadow:-2px 0 14px #87521d1c; margin:0;
+  overflow-y:auto;
+}
+.writing .workspace-main .studio-nav nav,.writer-links {
+  display:flex; flex-direction: column; gap:4px; padding:0; align-items:center; overflow:visible;
+}
+.writing .workspace-main .studio-nav button {
+  animation: none;
+  display:flex; align-items:center; justify-content:center; font-size:0;
+  width:38px; height:38px; min-height:38px; gap:0; border-radius:8px;
+}
+.writing .studio-nav button:hover,.writing .studio-nav button[aria-current] { background:#612f1414 }
+.writing .workspace-main .studio-nav button::after { display:none }
+.writing .workspace-main .studio-nav button svg { display:block; flex:none }
+.writing.focused .workspace-main .studio-nav { display:none }
+.writing .editor-paper {
+  width:min(90%,1080px); margin: 92px auto 32px;
+  padding:clamp(18px,3vw,44px); background:#ffe0b0ed; position:relative;
+  box-shadow:0 6px 28px #83400e14;
+}
+.writing .editor-paper > .writing-toolbar {
+  margin:calc(-92px - clamp(18px,3vw,44px)) calc(-1 * clamp(18px,3vw,44px)) 60px;
+  position:sticky;top:0;
+}
+.writing .editor-tools { justify-content:center; gap:12px; font-size: .76rem }
+.writing .editor-paper > h2 { margin: .75rem 0 .9rem }
+.writing .manuscript { min-height:55vh }
+.writing.focused .workspace-main { padding:1px 0 0 }
+.writing .workspace-main > .error { margin:0 auto; padding:1rem; max-width:44rem }
+@media (max-width:900px) {
+  .writing .editor-paper {width:95%;padding:18px;margin-top:18px}
+  .writing .editor-paper > .writing-toolbar {margin: -18px -18px 1rem;position:relative}
+}
+@media (max-width:650px) {
+  .writing.workspace .workspace-main {padding:0 0 64px}
+  .writing .chapter-list {
+    position:static; height:auto; max-height:192px; align-content:start;
+    grid-template-columns:minmax(0,1fr) auto; padding:8px 12px; gap:6px;
+  }
+  .writing .back-chapters, .writing .chapter-item {
+    grid-column:1/-1; min-width:0; padding:5px 8px;
+  }
+  .writing .back-chapters span, .writing .chapter-item {
+    display:flex; align-items:center; gap:8px; white-space:nowrap;
+  }
+  .writing .back-chapters span { flex:1; min-width:0; justify-content:space-between }
+  .writing .chapter-item strong, .writing .back-chapters b {
+    text-overflow:ellipsis; overflow:hidden; min-width:0; font-size:.82rem;
+  }
+  .writing .chapter-list .finder {width:100%; min-width:0}
+  .writing .chapter-item small:first-child { max-width:38%; overflow:hidden; text-overflow:ellipsis }
+  .writing .chapter-item small:last-child { display:none }
+  .writing .workspace-main .studio-nav {inset:auto 0 0;flex-direction:row;width:100%;height:54px;padding:6px;overflow:auto}
+  .writing .workspace-main .studio-nav nav,.writer-links {flex-direction:row;flex:none}
+  .writing .editor-paper {margin:10px auto}
+  .writing .studio-nav button:focus-visible {outline-offset:-3px}
+}
