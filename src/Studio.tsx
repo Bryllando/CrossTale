@@ -1,3 +1,4 @@
+import { playUrgentChime, usePreferences } from './preferences'
 import {
   lazy,
   Suspense,
@@ -39,6 +40,7 @@ import { Opening } from './opening'
 import StudioNav from './StudioNav'
 import './writer.css'
 import { useManuscript } from './useManuscript'
+import SessionPill from './SessionPill'
 import ChapterCatalogue from './ChapterCatalogue'
 import ChapterDialog from './ChapterDialog'
 import SceneEditor from './SceneEditor'
@@ -117,6 +119,10 @@ export default function Studio({
 }) {
   const manuscript = useManuscript(id)
   const { doc, edit, status, problem, flush, load, conflict } = manuscript
+  const { chime } = usePreferences()
+  useEffect(() => {
+    if (conflict && chime) playUrgentChime()
+  }, [conflict, chime])
   const plan = author.edition?.plan ?? 'wanderer'
   const tool = (['timeline','atlas','insights','revisions'] as const).find(k => k === route)
   const section = tool ? (tool === 'timeline' || tool === 'atlas' ? 'Worldbuilding' : 'Novel analyzer') : sections.find((s) => paths[s] === route) || 'Chapters'
@@ -195,6 +201,8 @@ export default function Studio({
   const filtered = (s: string) => s.toLowerCase().includes(search.toLowerCase())
   const go = async (url: string) => {
     if (!(await flush())) return
+    const destination = url.match(/\/chapter\/([a-f\d-]+)\/editor/i)
+    if (destination) manuscript.activity.session?.switchTo(destination[1])
     // Keep the manuscript and paper header mounted across its own tool tabs.
     // Entering or leaving the editor keeps the unload and recovery safeguards.
     if (!writing && !activeChapter && url.startsWith('/novel/' + id + '/') && !url.includes('/chapter/')) {
@@ -457,6 +465,7 @@ export default function Studio({
             <div className="editor-tools flex flex-wrap justify-between items-center gap-2">
               <span>{statusOf(chapter)} · {words(chapter.body)} words</span>
               <span aria-live="polite">{status}</span>
+              <SessionPill key={chapter.id} id={id} chapter={chapter.id} activity={manuscript.activity}/>
             </div>
             <h2>{chapter.title}</h2>
             {firstAction && (

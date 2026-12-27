@@ -1,10 +1,10 @@
-import { useId } from 'react'
+import { memo, useId } from 'react'
 import { Feather, Crown, ScrollText } from 'lucide-react'
 import catalog from './plans.json'
 import type { Plan } from './types'
 
 // Deterministic woodcut scenery, drawn locally at the size of the binding.
-export function Landscape({ scene }: { scene: string }) {
+export const Landscape = memo(function Landscape({ scene }: { scene: string }) {
   const id = useId()
   const keep = scene === 'towers' || scene === 'night'
   const dragon = scene === 'dragon'
@@ -169,7 +169,7 @@ export function Landscape({ scene }: { scene: string }) {
       )}
     </svg>
   )
-}
+})
 
 const scenes = { wanderer: 'valley', storyteller: 'towers', legend: 'dragon' }
 export const emblems = {

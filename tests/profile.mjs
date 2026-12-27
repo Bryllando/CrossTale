@@ -127,14 +127,87 @@ try {
     return res.json()
   }
   const get = (path) => request(context, path)
+  const tab = (name) => page.getByRole('tab', { name, exact: true })
+  const input = (name) => page.getByRole('textbox', { name, exact: true })
+  const jacket = page.locator('.bk-book')
   await page.goto('/novels')
   await button('Open profile menu').click()
   await button('View profile').click()
-  await field('Full name').waitFor()
+  await jacket.waitFor()
+  // A see-through 3D element is drawn flat, so nothing may fade the book itself.
+  const fades = () =>
+    page.evaluate(() => {
+      const fading = [...document.styleSheets]
+        .flatMap((sheet) => [...sheet.cssRules])
+        .filter((r) => r instanceof CSSKeyframesRule && r.cssText.includes('opacity'))
+        .map((r) => r.name)
+      const solid = [...document.querySelectorAll('.pf-panel *')]
+        .map((el) => getComputedStyle(el))
+        .filter((s) => s.transformStyle === 'preserve-3d')
+      return [solid.length > 1, solid.filter((s) => fading.includes(s.animationName)).length]
+    })
+  assert.deepEqual(await fades(), [true, 0])
   await snap('profile')
+  await tab('Private details').click()
+  assert.equal(await jacket.getAttribute('data-part'), 'private')
   await field('Full name').fill('Iris River')
-  await button('Save private details').click()
-  await page.getByText('Private details saved.').waitFor()
+  await tab('Cover design').click()
+  await page.getByRole('radio', { name: 'Antique', exact: true }).click()
+  await page.getByRole('radio', { name: 'plum', exact: true }).click()
+  assert.equal(await jacket.getAttribute('data-design'), 'antique')
+  // Turning the book while designing keeps its angle and stays on the page.
+  const turned = () =>
+    jacket.evaluate((e) => parseFloat(e.style.getPropertyValue('--turn')))
+  async function drag(distance) {
+    const box = await page.locator('.bk-scene').boundingBox()
+    const [x, y] = [box.x + box.width / 2, box.y + 200]
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + distance, y, { steps: 6 })
+    await page.mouse.up()
+  }
+  await drag(100)
+  assert.equal(await turned(), 85)
+  assert.equal(await tab('Cover design').getAttribute('aria-selected'), 'true')
+  // Anywhere else it settles on the nearest side and opens that page.
+  await tab('Pen name').click()
+  await drag(230)
+  await input('Short bio 0/500').waitFor()
+  assert.equal(await turned(), 157)
+  // A flick that starts and ends within one frame must not leave the book half turned.
+  await page.locator('.bk-scene').evaluate((scene) => {
+    scene.setPointerCapture = () => {}
+    const { left, top } = scene.getBoundingClientRect()
+    for (const [type, x] of [
+      ['pointerdown', 200],
+      ['pointermove', 60],
+      ['pointerup', 60],
+    ])
+      scene.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          clientX: left + x,
+          clientY: top + 200,
+        }),
+      )
+  })
+  await tab('Username').and(page.locator('[aria-selected=true]')).waitFor()
+  assert.equal(await turned(), 74)
+  assert.equal(await jacket.getAttribute('data-held'), 'false')
+  await page.getByText('Not saved yet: cover design, full name').waitFor()
+  await button('Save').click()
+  await page.getByText('Profile saved.').waitFor()
+  assert.deepEqual((await get('studio/author'))[0].cover, {
+    design: 'antique',
+    color: 'plum',
+  })
+  const [saved] = await get('studio/author')
+  for (const patch of [
+    { cover: { design: 'gold', color: 'plum' } },
+    { cover: { design: 'antique', color: 'url(x)' } },
+    { banner: 'https://example.test/pixel.png' },
+  ])
+    await request(context, 'studio/author', 'PUT', { ...saved, ...patch }, 400)
   assert.equal((await get('session')).name, 'Iris River')
   await request(
     context,
@@ -143,18 +216,50 @@ try {
     { name: 'Conflict', gender: '', photo: '', revision: 0 },
     409,
   )
-  await button('Set up author profile').click()
-  await field('Pen name').fill('Piper')
+  await tab('Who sees it').click()
+  assert.ok(await button('Friends only').isDisabled())
+  await button('Edit author profile').click()
+  const book = page.locator('.author-book')
+  // Both pages show one book: the same design, cloth and binding.
+  assert.deepEqual(
+    await book
+      .locator('.bk-book')
+      .evaluate((el) => [el.dataset.design, el.style.getPropertyValue('--cloth')]),
+    ['antique', '#4d2b57'],
+  )
+  assert.deepEqual(await fades(), [true, 0])
+  const crest = () => book.locator('.bk-front .crest').innerHTML()
+  await page.locator('[data-cover=open]').waitFor()
+  // The book follows the typing, so wait for each name to reach the cover.
+  const named = async (name) => {
+    await field('Pen name').fill(name)
+    await book.locator('.bk-front .bk-pen').getByText(name, { exact: true }).waitFor()
+    return crest()
+  }
+  const piper = await named('Piper')
+  assert.notEqual(await named('Pipes'), piper)
+  assert.equal(await named('Piper'), piper)
   await page.getByPlaceholder('e.g. wandering_quill').fill('iris_99')
+  await page.getByText('@iris_99 is free').waitFor()
   await button('Mystery').click()
-  await button('Continue').click()
+  await book.locator('.bk-ribbons').getByText('Mystery').waitFor()
+  assert.equal(await book.locator('.ed-seal').count(), 0)
+  await button('Friends only').click()
+  await page.locator('[data-cover=ajar]').waitFor()
+  await button('Only me').click()
+  await page.locator('[data-cover=closed]').waitFor()
+  // A closed book must not leave hidden controls in the tab order.
+  assert.ok(await book.locator('.ab-flap').evaluate((el) => el.inert))
+  await field('Pen name').focus()
+  await page.locator('[data-cover=open]').waitFor()
   await button('All CrosSTales authors').click()
-  await button('Continue').click()
   await button('Save author profile').click()
   await page.getByText('Author profile saved.').waitFor()
+  await book.locator('.ed-seal .crest').waitFor()
   await snap('author')
   await page.goBack()
-  await field('Full name').waitFor()
+  await jacket.waitFor()
+  assert.match(await jacket.textContent(), /Shown to all CrosSTales authors/)
   await button('Friends').click()
   const peer = await browser.newContext({ baseURL })
   await request(peer, 'signup', 'POST', {
@@ -180,6 +285,8 @@ try {
   )
   await request(peer, 'studio/author', 'PUT', card)
   assert.deepEqual(await get('account/friends?username=briar'), [])
+  assert.deepEqual(await get('account/username?name=BRIAR'), { free: false })
+  assert.deepEqual(await get('account/username?name=iris_99'), { free: true })
   await request(peer, 'studio/author', 'PUT', {
     ...card,
     revision: 1,
@@ -198,18 +305,138 @@ try {
     username: 'iris_99',
   })
   await page.reload()
+  await button('Briar, friend').click()
   await button('Remove friend').waitFor()
   await button('View author').click()
   await page.getByRole('dialog').getByText('Once upon a time').waitFor()
   await page.keyboard.press('Escape')
   await snap('friends')
+  // A novel stays private until its author shares it with one friend.
+  const [novel] = await get('novels')
+  const share = 'novels/' + novel.id + '/guests'
+  assert.deepEqual(await request(peer, 'shared'), [])
+  await request(peer, 'shared/' + novel.id, 'GET', undefined, 404)
+  await request(peer, share, 'GET', undefined, 404)
+  await request(peer, share, 'PUT', { username: 'briar', role: 'editing' }, 404)
+  await request(context, share, 'PUT', { username: 'nobody', role: 'reading' }, 400)
+  await page.goto('/novels')
+  await page.getByLabel('Options for Tidal Channels').click()
+  await button('Share').click()
+  await field('What @briar can do').selectOption('reading')
+  await page.getByText('Shared with @briar.').waitFor()
+  await snap('share')
+  const chapter = (await request(peer, 'shared/' + novel.id)).chapters[0]
+  assert.deepEqual(Object.keys(chapter).sort(), ['body', 'id', 'title', 'volume'])
+  const remark = { chapter: chapter.id, body: 'The lamp needs a name.' }
+  await request(peer, 'shared/' + novel.id, 'POST', remark, 403)
+  await request(context, share, 'PUT', { username: 'briar', role: 'editing' })
+  const desk = await peer.newPage()
+  await request(peer, 'onboarding', 'POST', {
+    name: 'Private name',
+    experience: 'Student',
+    focus: 'Organization',
+    answers: {
+      writer: 'Student',
+      method: 'Plotter',
+      stages: ['Writing'],
+      genres: ['Mystery'],
+      needs: ['Organization'],
+      discovery: '',
+    },
+    document: {
+      title: 'Briar’s own',
+      genre: 'Mystery',
+      synopsis: '',
+      chapters: [],
+      characters: [],
+      links: [],
+      notes: [],
+      pins: [],
+      design: { author: 'Briar', dedication: '', theme: 'Classic' },
+    },
+  })
+  await desk.goto('/reading')
+  await desk.getByText('No early reads yet').waitFor()
+  // The links belong to Writing, so the other two modes hide them.
+  assert.equal(await desk.getByRole('button', { name: 'Library' }).count(), 0)
+  await desk.getByRole('button', { name: 'Mode: Reading' }).click()
+  await desk
+    .getByRole('region', { name: 'Switch mode' })
+    .getByRole('button', { name: 'Editing' })
+    .click()
+  await desk.getByRole('button', { name: /Tidal Channels/ }).click()
+  await desk.getByLabel('Note on this chapter').fill(remark.body)
+  await desk.getByRole('button', { name: 'Send note' }).click()
+  await desk.getByText('Note sent.').waitFor()
+  // Account pages keep showing the mode the author came from.
+  await desk.goto('/profile')
+  await desk
+    .locator('.mode-switch [aria-pressed=true]')
+    .getByText('Editing')
+    .waitFor()
+  await desk.close()
+  assert.equal((await get(share)).notes[0].body, remark.body)
+  await page.goto('/profile?tab=friends')
+  await button('Briar, friend').click()
   await button('Block').click()
   await button('Unblock').waitFor()
   assert.deepEqual(await request(peer, 'account/friends?username=iris_99'), [])
+  // Ending the friendship ends the sharing, and the author keeps the notes.
+  await request(peer, 'shared/' + novel.id, 'GET', undefined, 404)
+  assert.equal((await get(share)).notes.length, 1)
+  assert.deepEqual((await get(share)).guests, [])
   await button('Unblock').click()
+  await page.getByText('You haven’t blocked anyone.').waitFor({ state: 'attached' })
+  // A request waits outside the circle. Dropping it outside changes nothing, inside accepts it.
+  await request(peer, 'account/friends', 'POST', {
+    action: 'request',
+    username: 'iris_99',
+  })
+  await page.reload()
+  const guest = button('Briar, wants to be friends')
+  await guest.waitFor()
+  await page.getByText('1 waiting for you').waitFor()
+  await guest.scrollIntoViewIfNeeded()
+  await page.waitForTimeout(600)
+  const ring = await page.locator('.fr-circle').boundingBox()
+  const carry = async (x, y) => {
+    const from = await guest.locator('.pf-avatar').boundingBox()
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(ring.x + ring.width * x, ring.y + ring.height * y, { steps: 6 })
+    await page.mouse.up()
+  }
+  await carry(0.06, 0.5)
+  await page.waitForTimeout(400)
+  assert.equal((await get('account/friends'))[0].state, 'incoming')
+  assert.equal(await button('Decline').count(), 0)
+  await carry(0.5, 0.3)
+  await button('Briar, friend').waitFor()
+  assert.equal((await get('account/friends'))[0].state, 'friends')
+  await page.getByText('No requests waiting').waitFor()
+  await field('Find a friend').fill('zed')
+  await page.getByText('0 of 1 friends match.').waitFor()
+  await snap('circle')
+
   await button('Security').click()
   await button('Change password').waitFor()
   await snap('security')
+  const next = randomUUID()
+  await field('Current password').fill(credentials.password)
+  await field('New password').fill(next)
+  await field('Confirm password').fill('something else')
+  await page.getByText('The twin doesn’t fit').waitFor()
+  await field('Confirm password').fill(next)
+  await page.getByText('The two keys fit.').waitFor()
+  await button('Change password').click()
+  await page.getByText('Password updated.').waitFor()
+  credentials.password = next
+  await tab('Delete account').click()
+  await button('Request account deletion').waitFor()
+  await tab('Delete account').click()
+  await page.getByText('Open a door to manage').waitFor()
+  await tab('Signed-in devices').click()
+  assert.ok(await button('Sign out of other sessions').isDisabled())
   await request(context, 'account/security', 'POST', {
     action: 'request',
     current: credentials.password,
@@ -322,7 +549,7 @@ try {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await button('Choose profile section').click()
   await button('Profile Info').click()
-  await field('Full name').waitFor()
+  await jacket.waitFor()
   assert.equal(
     await page
       .locator('.pf-panel')

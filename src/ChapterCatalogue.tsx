@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import {
   arrange,
+  descendants,
   moveChapter,
   restoreChapters,
   parentsFor,
@@ -36,6 +37,7 @@ import {
 import { words, type Chapter, type Novel } from './model'
 import { beats, contents, reorderScenes, sceneColors } from './scenes'
 import { Dialog } from './shared'
+import { usePreferences } from './preferences'
 
 const views = ['Board', 'Kanban', 'Cards'] as const
 type View = (typeof views)[number]
@@ -81,6 +83,8 @@ export default function ChapterCatalogue({
   change: (next: Novel) => void
 }) {
   const key = 'crosstales:chapter-view:' + novelId
+  const {collapse}=usePreferences()
+  const [folded,fold]=useState<string[]>([])
   const [view, setView] = useState<View>(() => {
     try {
       return views.find((v) => v === localStorage.getItem(key)) || 'Cards'
@@ -88,6 +92,7 @@ export default function ChapterCatalogue({
       return 'Cards'
     }
   })
+  const hidden = new Set(collapse && view==='Board' ? folded.flatMap(id=>descendants(doc.chapters,id).map(c=>c.id)) : [])
   const [searching, setSearching] = useState(false)
   const [query, setQuery] = useState('')
   const [scope, setScope] = useState('Chapter Name')
@@ -590,10 +595,15 @@ export default function ChapterCatalogue({
                   {items.map((item) => {
                     const c = item.chapter
                     const scenes = c.scenes ?? []
+                    const board=view==='Board' && !picked && !query
+                    if(board && hidden.has(c.id))return null
+                    const shut=board && folded.includes(c.id)
                     return (
                       <div key={c.id} className="chapter-strip">
                         {card(item)}
-                        <div className="scene-cards">
+                        {board && <button className="chapter-fold" aria-label={(shut?'Expand ':'Collapse ')+c.title}
+                          aria-expanded={!shut} onClick={()=>fold(old=>shut?old.filter(id=>id!==c.id):[...old,c.id])}>{shut?'›':'⌄'}</button>}
+                        {!shut && <div className="scene-cards">
                           {!scenes.length && (
                             <button
                               className="plan-scenes"
@@ -696,7 +706,7 @@ export default function ChapterCatalogue({
                               </span>
                             </button>
                           ))}
-                        </div>
+                        </div>}
                       </div>
                     )
                   })}

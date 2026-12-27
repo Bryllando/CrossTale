@@ -302,7 +302,7 @@ try {
   assert.equal(
     await page
       .locator('.account-popup')
-      .evaluate((el) => getComputedStyle(el).animationName),
+      .evaluate((el) => getComputedStyle(el).transitionProperty),
     'none',
   )
   await page.keyboard.press('Escape')

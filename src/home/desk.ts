@@ -18,7 +18,7 @@ import {
   UserRound,
   Zap,
 } from 'lucide-react'
-import type { BookCard, Character, MapAnswers } from '../model'
+import { api, type BookCard, type Character, type MapAnswers } from '../model'
 
 export const catalog = {
   'Last written': [BookOpen, 'Continue writing', 'Return to your latest chapter.'],
@@ -145,6 +145,8 @@ export type HomeData = {
   recent: Recent[]
   shelf: (Omit<BookCard, 'revision'> & {
     words: number
+    /** Chapters that already have text. */
+    written: number
     characters: number
     cover?: string
     spotlight?: Character
@@ -153,6 +155,8 @@ export type HomeData = {
   relationship: boolean
   activity: { day: string; words: number; minutes: number }[]
   todayKey: string
+  pause: { first: string; last: string } | null
+  nextPause: string
   today: number
   words: number
   streak: number
@@ -203,6 +207,13 @@ export function settings({ desk, widgets }: HomeData): Desk {
       ? desk.todos.filter((t) => typeof t?.text === 'string' && typeof t.done === 'boolean')
       : [],
   }
+}
+/** Change some desk settings on top of the latest saved ones. */
+export async function saveDesk(values: Partial<Desk>): Promise<HomeData> {
+  const latest = await api<HomeData>('home?desk=1')
+  const desk = { ...settings(latest), ...values }
+  await api('home', 'PUT', { desk })
+  return { ...latest, desk }
 }
 export function monthStats(d: HomeData) {
   const [year, month, day] = d.todayKey.split('-').map(Number)

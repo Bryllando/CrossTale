@@ -7,6 +7,8 @@ import { Seal } from './editions/Engraving'
 import { usagePath } from './editions/types'
 import { useOpening } from './opening'
 import FirstWins from './home/FirstWins'
+import { StreakReminder } from './profile/Guidance'
+import StreakPause from './profile/StreakPause'
 import WidgetContent from './home/WidgetContent'
 import { Customize, WidgetTools } from './home/Customize'
 import {
@@ -76,7 +78,7 @@ export default function Home({
       setData(current => current && { ...current, desk: next })
       setDraft(undefined)
       setHelp(undefined)
-      if (next.timezone !== saved.timezone || next.paused !== saved.paused)
+      if (next.timezone !== saved.timezone)
         setRetry((n) => n + 1)
       return true
     } catch (e) {
@@ -136,6 +138,7 @@ export default function Home({
         )}
         {data && month && (
           <>
+            <StreakReminder data={data} />
             <fieldset disabled={busy}>
               <div className="desk-hero">
                 <div>
@@ -158,6 +161,7 @@ export default function Home({
                 </div>
                 {draft ? (
                   <Customize
+                    paid={!!author.edition && author.edition.plan !== 'wanderer'}
                     desk={desk}
                     update={update}
                     cancel={() => {
@@ -259,7 +263,7 @@ export default function Home({
                     >
                       Edit goals
                     </button>
-                    <button onClick={() => setHelp('Words inked')}>
+                    <button onClick={() => go('/progress')}>
                       View progress
                     </button>
                   </div>
@@ -432,18 +436,9 @@ export default function Home({
           )}
           {help === 'Writing streak' && (
             <>
-              <p>
-                Type 50 words in a day to keep your streak. Pausing protects the
-                streak without adding credit for missed days.
-              </p>
+              <p>Type 50 words in a day to keep your streak.</p>
               <p>Best streak · {count(data.bestStreak, 'day')}</p>
-              <button
-                className="desk-link"
-                disabled={busy}
-                onClick={() => save({ paused: !desk.paused })}
-              >
-                {desk.paused ? 'Resume streak' : 'Pause streak'}
-              </button>
+              <StreakPause data={data} reload={() => setRetry((n) => n + 1)} />
             </>
           )}
           {help === 'Writing goals' ? (

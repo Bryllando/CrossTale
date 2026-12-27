@@ -1,5 +1,9 @@
 PRAGMA journal_mode=WAL;
 PRAGMA foreign_keys=ON;
+CREATE TABLE IF NOT EXISTS studio_preferences (
+    author INTEGER PRIMARY KEY REFERENCES authors(id) ON DELETE CASCADE,
+    options TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS authors (
     id INTEGER PRIMARY KEY,
     email TEXT NOT NULL UNIQUE,
@@ -103,6 +107,16 @@ CREATE TABLE IF NOT EXISTS writing_activity (
     added INTEGER NOT NULL,
     PRIMARY KEY (author,day)
 );
+-- One row per writing session: when, how long and how many words, never the text.
+-- A deleted novel keeps its rows, so past totals stay true.
+CREATE TABLE IF NOT EXISTS writing_sessions (
+    author INTEGER NOT NULL REFERENCES authors(id) ON DELETE CASCADE,
+    novel TEXT NOT NULL,
+    started INTEGER NOT NULL,
+    words INTEGER NOT NULL,
+    active_ms INTEGER NOT NULL,
+    PRIMARY KEY (author,novel,started)
+);
 CREATE TABLE IF NOT EXISTS account_details (
     author INTEGER PRIMARY KEY REFERENCES authors(id) ON DELETE CASCADE,
     gender TEXT NOT NULL DEFAULT '',
@@ -150,3 +164,24 @@ CREATE TABLE IF NOT EXISTS streak_pauses (
     end_day TEXT,
     PRIMARY KEY (author,start_day)
 );
+CREATE TABLE IF NOT EXISTS book_guests (
+    novel TEXT NOT NULL REFERENCES novels(id) ON DELETE CASCADE,
+    guest INTEGER NOT NULL REFERENCES authors(id) ON DELETE CASCADE,
+    role TEXT NOT NULL CHECK(role IN ('reading','editing')),
+    PRIMARY KEY(novel,guest)
+);
+CREATE TABLE IF NOT EXISTS book_notes (
+    id INTEGER PRIMARY KEY,
+    novel TEXT NOT NULL REFERENCES novels(id) ON DELETE CASCADE,
+    guest INTEGER NOT NULL REFERENCES authors(id) ON DELETE CASCADE,
+    chapter TEXT NOT NULL,
+    body TEXT NOT NULL,
+    created INTEGER NOT NULL DEFAULT (unixepoch())
+);
+-- Unfriending or blocking ends every share between the two authors.
+CREATE TRIGGER IF NOT EXISTS unshare AFTER DELETE ON author_links
+BEGIN
+    DELETE FROM book_guests WHERE
+        (guest=OLD.sender AND novel IN (SELECT id FROM novels WHERE author=OLD.recipient)) OR
+        (guest=OLD.recipient AND novel IN (SELECT id FROM novels WHERE author=OLD.sender));
+END;

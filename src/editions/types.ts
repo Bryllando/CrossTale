@@ -8,6 +8,8 @@ export type Bookplate = {
   banner: string
 }
 export type Edition = {
+  preferences?: Partial<import('../preferences').StudioPrefs>
+  winterFree?: boolean
   plan: Plan
   mode: 'preview' | 'stripe-test' | 'disabled'
   until: number | null

@@ -1,0 +1,217 @@
+/* The Profile Info book, opened at the author's flap. */
+.author-desk {
+  container-type: inline-size;
+}
+.author-spread {
+  display: grid;
+  gap: 24px;
+}
+.author-stage {
+  text-align: center;
+}
+.author-stage > .pf-link {
+  margin: 0 9px;
+}
+.author-stage > p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+/* Room for the ribbons above the links. */
+.author-book {
+  height: 644px;
+}
+.author-book .bk-book {
+  --turn: 27deg;
+  animation: none;
+}
+.author-book[data-cover='open'] .bk-book {
+  --turn: -9deg;
+  --size: 0.94;
+  --shift: 22%;
+  --swing: -101deg;
+}
+.author-book[data-cover='ajar'] .bk-book {
+  --turn: -14deg;
+  --shift: 8%;
+  --swing: -38deg;
+}
+/* Let the seal land before the cover swings to its saved position. */
+[data-fresh='true'] :is(.bk-book, .bk-front) {
+  transition-delay: 0.85s;
+}
+.author-book .bk-front {
+  pointer-events: none;
+}
+.ab-flap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  overflow: hidden;
+  text-align: left;
+}
+.author-book .ab-flap .ed-banner {
+  min-height: 104px;
+  padding: 14px;
+  gap: 12px;
+  margin: 0;
+  flex-shrink: 0;
+}
+.ab-flap .ed-avatar {
+  width: 54px;
+  height: 54px;
+  font-size: 25px;
+}
+.author-book .ab-flap .ed-byline h2 {
+  display: block;
+  font-size: 18px;
+}
+/* The pencil sits on the portrait, so a long pen name keeps the full width. */
+.author-book .ab-flap .ed-banner button {
+  position: absolute;
+  left: 48px;
+  top: calc(50% + 5px);
+  padding: 5px;
+  background: #2b1209;
+}
+.ab-flap > strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.ab-flap > p {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  white-space: pre-line;
+  font:
+    400 15px/1.5 'Crimson Pro',
+    serif;
+}
+.ab-flap > .ab-pencil {
+  font-style: italic;
+  opacity: 0.55;
+}
+.ab-flap footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 62px;
+  border-top: 1px solid #3a231433;
+  padding-top: 8px;
+}
+.ab-signature {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: pre;
+  text-overflow: ellipsis;
+  font:
+    italic 600 24px/1.6 'Cormorant Garamond',
+    serif;
+  transform: rotate(-3deg);
+}
+.ab-signature span {
+  animation: ab-ink 0.38s ease-out;
+}
+.author-book .ed-wax {
+  width: 54px;
+  height: 54px;
+  margin: 0;
+  flex-shrink: 0;
+  border-radius: 50%;
+  outline: 1px dashed color-mix(in srgb, currentColor 32%, transparent);
+  outline-offset: -3px;
+}
+.author-book .ed-seal::before,
+.author-book .ed-seal::after {
+  content: none;
+}
+.author-book .ed-wax .ed-seal svg {
+  width: 82%;
+  height: 82%;
+}
+.author-book:not([data-fresh='true']) .ed-wax .ed-seal {
+  animation: none;
+}
+@keyframes ab-ink {
+  from {
+    opacity: 0;
+  }
+}
+.pf-panel .author-handle[data-free='true'] {
+  color: #2e6b40;
+}
+.pf-panel .author-handle[data-free='false'] {
+  color: #a32f1f;
+}
+:root[data-dark-look='true'] .pf-panel .author-handle[data-free='true'] {
+  color: #9fdcb0;
+}
+:root[data-dark-look='true'] .pf-panel .author-handle[data-free='false'] {
+  color: #ffb3a3;
+}
+@container (min-width: 860px) {
+  .author-spread {
+    grid-template-columns: minmax(0, 1fr) 410px;
+    align-items: start;
+  }
+  .author-stage {
+    order: 1;
+    position: sticky;
+    top: 20px;
+  }
+}
+/* Beside a phone keyboard the book is a glance, not the whole card. */
+@container (max-width: 859.9px) {
+  .author-book {
+    height: 420px;
+  }
+  .author-book .bk-book {
+    zoom: 0.66;
+  }
+  .ab-flap {
+    zoom: 1.515;
+    padding: 10px;
+  }
+  .author-book .ab-flap .ed-banner {
+    min-height: 88px;
+    padding: 12px;
+  }
+  .ab-flap .ed-avatar {
+    width: 42px;
+    height: 42px;
+    font-size: 19px;
+  }
+  .author-book .ab-flap .ed-byline h2 {
+    font-size: 15px;
+  }
+  .author-book .ab-flap .ed-banner button {
+    left: 34px;
+    top: 50%;
+  }
+  .ab-flap .ed-byline > span,
+  .author-book .ab-flap .ed-kicker {
+    display: none;
+  }
+  .ab-flap > p {
+    font-size: 13px;
+  }
+  .ab-flap footer {
+    min-height: 0;
+    padding-top: 6px;
+  }
+  .author-book .ed-wax {
+    width: 36px;
+    height: 36px;
+  }
+  .ab-signature {
+    font-size: 19px;
+  }
+}

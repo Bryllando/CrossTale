@@ -24,10 +24,12 @@ export function afterSignIn(fallback: string) {
     const path = sessionStorage.getItem('crosstales:after-signin')
     sessionStorage.removeItem('crosstales:after-signin')
     if (
-      path &&
-      /^\/(?:profile|plans|home|dashboard|library|globalnotes|community\/connect|designs(?:\/[a-f\d-]+)?|novels(?:\/[a-f\d-]+)?|novel\/[a-f\d-]+\/(?:chapters|characters|relationships|notes|planner|moodboard(?:\?board=[a-f\d-]+)?|analyzer|timeline|atlas|insights|revisions|book-design|chapter\/[a-f\d-]+\/editor))$/i.test(
-        path,
-      )
+      path === '/profile/me' ||
+      path === '/profile?tab=preferences' ||
+      (!!path &&
+        /^\/(?:profile|plans|progress|home|dashboard|library|globalnotes|community\/connect|(?:editing|reading)(?:\/[a-f\d-]+)?|designs(?:\/[a-f\d-]+)?|novels(?:\/[a-f\d-]+)?|novel\/[a-f\d-]+\/(?:chapters|characters|relationships|notes|planner|moodboard(?:\?board=[a-f\d-]+)?|analyzer|timeline|atlas|insights|revisions|book-design|chapter\/[a-f\d-]+\/editor))$/i.test(
+          path,
+        ))
     )
       return path
   } catch {
@@ -166,12 +168,16 @@ export async function api<T>(
     headers: {
       'Content-Type': 'application/json',
       'X-CrosSTales': '1',
-      'X-CrosSTales-Time-Zone': Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+      'X-CrosSTales-Time-Zone':
+        Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
     },
     body: data === undefined ? undefined : JSON.stringify(data),
   })
   const json = await response.json().catch(() => {
-    if (response.ok) throw new Error('The studio returned an incomplete response. Please try again.')
+    if (response.ok)
+      throw new Error(
+        'The studio returned an incomplete response. Please try again.',
+      )
     return {}
   })
   if (!response.ok)

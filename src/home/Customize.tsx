@@ -87,11 +87,12 @@ export function WidgetTools({ desk, update, item }: { item: Slot } & Editor) {
 }
 
 export function Customize({
+  paid,
   desk,
   update,
   cancel,
   done,
-}: Editor & { cancel: () => void; done: () => void }) {
+}: Editor & { paid:boolean; cancel: () => void; done: () => void }) {
   const [gallery, show] = useState(false)
   const [query, search] = useState('')
   const [category, filter] = useState('All widgets')
@@ -144,13 +145,14 @@ export function Customize({
         <div className="desk-buttons">
           {styles.map((style, i) => (
             <button
+              aria-label={style}
               className="desk-link"
               key={style}
               aria-pressed={style === desk.style}
               onClick={() => update({ style })}
             >
               <i data-paper={i} />
-              {style}
+              {style}{!paid && i>0 && <small> · PRO</small>}
             </button>
           ))}
           <label>
@@ -159,9 +161,10 @@ export function Customize({
               checked={desk.ink}
               onChange={(e) => update({ ink: e.target.checked })}
             />{' '}
-            Ink spots
+            Ink spots{!paid && ' · PRO'}
           </label>
         </div>
+        {!paid && (desk.ink || desk.style!==defaults.style) && <p role="status">Preview only. <a className="underline" href="/plans">Compare editions</a> to keep this look, or <button className="underline" onClick={()=>update({style:defaults.style,ink:false})}>return to Clean cards</button> to save your other changes.</p>}
         <p>
           Drag a card or use its arrows to move it. Uncheck Show to remove it.
         </p>

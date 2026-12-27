@@ -430,6 +430,9 @@ try {
     'The lantern flickered above the archive.',
   )
   await page.getByRole('button', { name: 'Library', exact: true }).click()
+  // The account menu closes with the page it was opened on.
+  await page.locator('.novel-library').waitFor()
+  await page.locator('#studio-cover').waitFor({ state: 'hidden' })
   await page.getByRole('button', { name: 'Open profile menu' }).click()
   await page.getByRole('button', { name: 'Sign out' }).click()
   await page.waitForURL('**/signin')

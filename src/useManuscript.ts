@@ -179,5 +179,5 @@ export function useManuscript(id: string) {
       document.removeEventListener('visibilitychange', visibility)
     }
   }, [flush, backup])
-  return { doc, edit, flush, status, problem, conflict, load }
+  return { doc, edit, flush, status, problem, conflict, load, activity }
 }

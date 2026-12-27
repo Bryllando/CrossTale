@@ -2,7 +2,7 @@ import { strToU8, zipSync } from 'fflate'
 import { api, download, newChapter, type BookCard, type RecordData } from './model'
 
 export function titleOf(file: File) {
-  return file.name.replace(/\.(txt|md)$/i, '').trim().slice(0, 240) || 'Untitled'
+  return file.name.replace(/\.(txt|md|crosstales)$/i, '').trim().slice(0, 240) || 'Untitled'
 }
 
 /** Keep one manuscript per import. Each source becomes one chapter in file name order. */

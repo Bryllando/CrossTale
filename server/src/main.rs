@@ -4,6 +4,7 @@ use novels::editions;
 mod novels;
 mod providers;
 mod profile;
+mod preferences;
 mod studio;
 
 use axum::{
@@ -161,8 +162,10 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let api = Router::new()
         .route("/health", get(|| async { Json(json!({"status":"ok"})) }))
         .route("/session", get(auth::session))
+        .route("/preferences", axum::routing::put(preferences::save))
         .route("/account", get(profile::details).put(profile::save))
         .route("/account/security", post(auth::security))
+        .route("/account/username", get(profile::username))
         .route("/account/friends", get(profile::friends).post(profile::connect))
         .route("/account/shelf", get(novels::recovery::list).post(novels::recovery::restore))
         .route("/membership", get(editions::usage))
@@ -173,10 +176,16 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         .route("/novels/{id}/maps", get(editions::maps).put(editions::save_maps))
         .route("/novels/{id}/drafts/{chapter}", get(editions::drafts))
         .route("/novels/{id}/insights", get(editions::insights))
+        .route("/novels/{id}/guests", get(novels::sharing::guests).put(novels::sharing::share))
+        .route("/novels/{id}/guests/{note}", axum::routing::delete(novels::sharing::clear_note))
+        .route("/shared", get(novels::sharing::shelf))
+        .route("/shared/{id}", get(novels::sharing::open).post(novels::sharing::note))
         .route("/studio/{kind}", get(studio::list).put(studio::save))
         .route("/studio/{kind}/{id}/{revision}", axum::routing::delete(studio::remove))
         .route("/onboarding", post(novels::onboard).put(novels::save_step))
         .route("/home", get(novels::home).put(novels::layout))
+        .route("/home/pause", axum::routing::put(novels::pause))
+        .route("/home/sessions", get(novels::sessions))
         .route("/feedback", post(feedback))
         .route("/signup", post(auth::signup))
         .route("/signin", post(auth::signin))

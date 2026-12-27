@@ -144,6 +144,23 @@
   justify-content: center;
   position: relative;
 }
+.paper-nav .paper-round {
+  width: 40px;
+  height: 40px;
+  justify-content: center;
+  border-radius: 50%;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.paper-nav .paper-round:is(:hover, [aria-expanded='true']) {
+  color: var(--paper-ink);
+  background: color-mix(in srgb, var(--paper-accent) 14%, transparent);
+}
+.paper-nav .paper-round:focus-visible {
+  outline: 2px solid var(--paper-accent);
+  outline-offset: 2px;
+}
 .paper-bell b {
   position: absolute;
   top: 3px;
@@ -230,7 +247,21 @@
   overflow: auto;
   overscroll-behavior: contain;
   transform-origin: top right;
-  animation: open-bookplate 0.18s ease;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0.18s;
+}
+.account-popup[data-open='false'] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px) scale(0.98);
+}
+@starting-style {
+  .account-popup {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
 }
 .account-popup button {
   gap: 7px;
@@ -342,6 +373,145 @@
   justify-content: space-between;
   padding-inline: 3px;
 }
+.account-popup .account-icons button {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 10px;
+}
+.account-popup .account-icons button[aria-checked='true'] {
+  color: #fff6e2;
+  background: #8d5628;
+}
+.account-popup .account-settings svg {
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* The name of an icon button slides in under it. */
+:where(.paper-nav [data-tip]) {
+  position: relative;
+}
+.paper-nav [data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 8px);
+  left: 50%;
+  padding: 5px 9px;
+  font: 500 12px/1.3 var(--font-sans);
+  white-space: nowrap;
+  color: #fff6e2;
+  background: #311e14;
+  border-radius: 7px;
+  box-shadow: 0 2px 8px #0004;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -3px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+.paper-nav [data-tip]:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%);
+}
+.paper-nav [data-tip][aria-expanded='true']::after {
+  display: none;
+}
+/* Names at either end line up with their button, so they never widen the menu. */
+.paper-nav .account-icons [data-tip]:first-child::after {
+  left: 0;
+  translate: 50%;
+}
+.paper-nav
+  :is(.account-icons :last-child, .account-settings, .paper-profile)[data-tip]::after {
+  left: auto;
+  right: 0;
+  translate: 50%;
+}
+/* A tap would leave the hover look behind on a touch screen. */
+@media (hover: hover) {
+  .paper-nav [data-tip]:hover::after {
+    opacity: 1;
+    transform: translate(-50%);
+  }
+  .account-popup .account-icons button:hover {
+    transform: translateY(-1px);
+  }
+  .account-popup .account-settings:hover svg {
+    transform: rotate(45deg);
+  }
+}
+.account-popup .account-icons button:active {
+  transform: scale(0.93);
+}
+.mode-menu {
+  position: relative;
+}
+.mode-menu > button {
+  height: 34px;
+  gap: 6px;
+  padding: 0 10px 0 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 99px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.mode-menu > button:is(:hover, [aria-expanded='true']) {
+  background: color-mix(in srgb, currentColor 11%, transparent);
+}
+.mode-menu > button:hover {
+  transform: translateY(-1px);
+}
+.mode-menu > button svg:last-child {
+  opacity: 0.6;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.mode-menu > button[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.mode-menu .account-popup {
+  right: 0;
+  top: calc(100% + 8px);
+  width: 256px;
+  padding: 6px;
+  border-radius: 12px;
+}
+.mode-menu .account-popup button {
+  width: 100%;
+  gap: 10px;
+  padding: 8px 10px;
+  font-weight: 600;
+}
+.mode-menu .account-popup button + button {
+  margin-top: 2px;
+}
+.mode-menu .account-popup button[aria-current='true'] {
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+.mode-menu i {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 11%, transparent);
+}
+.mode-menu .account-popup span {
+  flex: 1;
+}
+.mode-menu small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+}
+/* Phones switch modes and open guides inside the profile menu instead. */
+.account-popup .mode-switch,
+.account-popup .account-guides {
+  display: none;
+}
 .account-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -399,7 +569,6 @@
 }
 .alert-box {
   padding: 16px;
-  animation: open-notices 0.24s ease-out;
 }
 .alert-box > strong {
   font-size: 16px;
@@ -423,18 +592,6 @@
   height: 120px;
   margin: auto;
 }
-@keyframes open-bookplate {
-  from {
-    opacity: 0;
-    transform: translateY(-6px) scale(0.98);
-  }
-}
-@keyframes open-notices {
-  from {
-    opacity: 0;
-    transform: translateY(-12px) scale(0.92);
-  }
-}
 @keyframes ring-bell {
   25%,
   65% {
@@ -443,6 +600,11 @@
   45%,
   85% {
     transform: rotate(11deg);
+  }
+}
+@media (max-width: 980px) {
+  .mode-menu > button span {
+    display: none;
   }
 }
 @media (max-width: 1200px) {
@@ -523,6 +685,16 @@
     line-height: 13px;
     min-width: 14px;
     right: 0;
+  }
+  .mode-menu,
+  .paper-nav .paper-round {
+    display: none;
+  }
+  .account-popup .mode-switch {
+    display: grid;
+  }
+  .account-popup .account-guides {
+    display: flex;
   }
   .account-popup {
     top: calc(100% + 12px);

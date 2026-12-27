@@ -1,5 +1,5 @@
 use super::*;
-use jiff::{civil::Date, tz::TimeZone, Timestamp};
+use jiff::{civil::Date, tz::TimeZone, Timestamp, ToSpan};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -7,29 +7,94 @@ pub(super) struct Activity {
     typed: u64,
     pasted: u64,
     active_ms: u64,
+    #[serde(default)]
+    removed: u64,
+    /// When the writer's current session began, in milliseconds.
+    session: Option<i64>,
 }
 
-// Save only aggregates. In particular, this does not capture keys, copied text,
-// focus events or a history of the author's device time zones.
+// Save only totals, per day and per session. In particular, this does not capture
+// keys, copied text, focus events or a history of the author's device time zones.
 pub(super) fn record(
     db: &Connection,
     author: i64,
+    novel: &str,
     headers: &HeaderMap,
     activity: Activity,
     added: usize,
+    removed: usize,
 ) -> Result<()> {
     let day = today(&settings(db, author)?, headers);
+    let prefs = crate::preferences::get(db, author)?;
     let typed = activity.typed.min(added as u64);
     let pasted = activity.pasted.min(added as u64 - typed);
-    let ms = activity.active_ms.min(86_400_000);
+    let tracking = prefs["tracking"] != false;
+    // Keep the original paste tally, even when the writer opts to count
+    // pastes towards their goals. Only new edits use the current rules.
+    let credit = if !tracking {
+        0
+    } else if prefs["detectPaste"] == false {
+        typed + pasted
+    } else {
+        typed
+    };
+    let pasted = if tracking { pasted } else { 0 };
+    let ms = if tracking { activity.active_ms.min(86_400_000) } else { 0 };
+    let debit = if tracking && prefs["subtractRemoved"] == true {
+        activity.removed.min(removed as u64)
+    } else {
+        0
+    };
     db.execute(
         "INSERT INTO writing_activity(author,day,typed,pasted,active_ms,added)
          VALUES(?,?,?,?,?,?) ON CONFLICT(author,day) DO UPDATE SET
-         typed=typed+excluded.typed, pasted=pasted+excluded.pasted,
+         typed=max(0,typed+excluded.typed-?), pasted=pasted+excluded.pasted,
          active_ms=active_ms+excluded.active_ms, added=added+excluded.added",
-        params![author, day.to_string(), typed, pasted, ms, added],
+        params![author, day.to_string(), credit, pasted, ms, added, debit],
     )?;
+    // A device clock may run a little ahead, but not by more than a day.
+    let latest = Timestamp::now().as_millisecond() + 86_400_000;
+    if let Some(started) = activity.session.filter(|s| tracking && (1..=latest).contains(s)) {
+        db.execute(
+            "INSERT INTO writing_sessions(author,novel,started,words,active_ms)
+             VALUES(?1,?2,?3,max(0,?4-?6),?5) ON CONFLICT(author,novel,started) DO UPDATE SET
+             words=max(0,words+?4-?6), active_ms=active_ms+?5",
+            params![author, novel, started, credit, ms, debit],
+        )?;
+    }
     Ok(())
+}
+
+/// Saved sessions, newest first. The free edition opens its last seven days.
+// shortcut: sends every session at once, page here when an author passes ~10,000
+pub async fn sessions(State(app): State<App>, headers: HeaderMap) -> Result<Json<Value>> {
+    app.query(move |db| {
+        let author = owner(db, &headers)?;
+        let tx = db.transaction()?;
+        let hide_short = crate::preferences::get(&tx, author)?["hideShort"] != false;
+        let since = if editions::plan(&tx, author)? == "wanderer" {
+            Timestamp::now().as_millisecond() - 7 * 86_400_000
+        } else {
+            0
+        };
+        let mut stmt = tx.prepare(
+            "SELECT novel,started,words,active_ms FROM writing_sessions
+             WHERE author=? AND NOT (? AND active_ms<60000 AND words<10) ORDER BY started DESC",
+        )?;
+        let mut rows = stmt.query(params![author, hide_short])?;
+        let (mut sessions, mut hidden) = (vec![], 0);
+        while let Some(row) = rows.next()? {
+            let started: i64 = row.get(1)?;
+            if started < since {
+                hidden += 1;
+                continue;
+            }
+            sessions.push(json!({"novel":row.get::<_,String>(0)?,"started":started,
+                "words":row.get::<_,i64>(2)?,"ms":row.get::<_,i64>(3)?}));
+        }
+        Ok(Json(json!({"sessions":sessions,"hidden":hidden})))
+    })
+    .await
 }
 
 fn settings(db: &Connection, author: i64) -> Result<Value> {
@@ -40,10 +105,15 @@ fn settings(db: &Connection, author: i64) -> Result<Value> {
             |row| row.get(0),
         )
         .optional()?;
-    Ok(match value {
+    let mut desk: Value = match value {
         Some(raw) => serde_json::from_str(&raw).map_err(Error::internal)?,
         None => json!({}),
-    })
+    };
+    if editions::plan(db, author)? == "wanderer" && preferences::premium_desk(&desk) {
+        desk["style"] = json!("Clean cards");
+        desk["ink"] = json!(false);
+    }
+    Ok(desk)
 }
 
 fn today(desk: &Value, headers: &HeaderMap) -> Date {
@@ -75,7 +145,6 @@ pub async fn layout(
     let serialized = serde_json::to_string(&desk).map_err(Error::internal)?;
     if !desk.is_object()
         || serialized.len() > 262_144
-        || desk.get("paused").is_some_and(|v| !v.is_boolean())
         || desk.get("timezone").is_some_and(|v| {
             !v.as_str()
                 .is_some_and(|z| z.is_empty() || TimeZone::get(z).is_ok())
@@ -86,28 +155,81 @@ pub async fn layout(
     app.query(move |db| {
         let author = owner(db, &headers)?;
         let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
-        let was_paused = settings(&tx, author)?["paused"] == true;
-        let paused = desk["paused"] == true;
-        if paused != was_paused {
-            let day = today(&desk, &headers).to_string();
-            if paused {
-                tx.execute(
-                    "INSERT INTO streak_pauses(author,start_day) VALUES(?,?)
-                     ON CONFLICT(author,start_day) DO UPDATE SET end_day=NULL",
-                    params![author, day],
-                )?;
-            } else {
-                tx.execute(
-                    "UPDATE streak_pauses SET end_day=? WHERE author=? AND end_day IS NULL",
-                    params![day, author],
-                )?;
-            }
-        }
+        preferences::validate_desk(&desk, &editions::plan(&tx, author)?)?;
         tx.execute(
             "INSERT INTO desks(author,settings) VALUES(?,?)
              ON CONFLICT(author) DO UPDATE SET settings=excluded.settings",
             params![author, serialized],
         )?;
+        tx.commit()?;
+        Ok(Json(json!({"ok":true})))
+    })
+    .await
+}
+
+#[derive(Deserialize)]
+pub struct Pause {
+    first: String,
+    last: String,
+}
+
+// One pause may start every three months, counted from the previous first day.
+fn next_pause(db: &Connection, author: i64, today: Date) -> Result<Date> {
+    let previous: Option<String> = db.query_row(
+        "SELECT max(start_day) FROM streak_pauses WHERE author=?",
+        [author],
+        |row| row.get(0),
+    )?;
+    let tomorrow = today.saturating_add(1.day());
+    Ok(match previous {
+        Some(day) => day
+            .parse::<Date>()
+            .map_err(Error::internal)?
+            .saturating_add(3.months())
+            .max(tomorrow),
+        None => tomorrow,
+    })
+}
+
+/// Plan a streak pause. Send null to cancel it, or to end one already running.
+pub async fn pause(
+    State(app): State<App>,
+    headers: HeaderMap,
+    Json(input): Json<Option<Pause>>,
+) -> Result<Json<Value>> {
+    app.query(move |db| {
+        let author = owner(db, &headers)?;
+        let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+        let day = today(&settings(&tx, author)?, &headers);
+        if let Some(plan) = input {
+            let (Ok(first), Ok(last)) = (plan.first.parse::<Date>(), plan.last.parse::<Date>())
+            else {
+                return Err(Error::bad("Choose the first and last day of your pause."));
+            };
+            if first < next_pause(&tx, author, day)?
+                || first > day.saturating_add(90.days())
+                || last < first
+                || last > first.saturating_add(6.days())
+            {
+                return Err(Error::bad(
+                    "Pause for up to 7 days, once every 3 months, starting within the next 90 days.",
+                ));
+            }
+            tx.execute(
+                "INSERT INTO streak_pauses(author,start_day,end_day) VALUES(?,?,?)",
+                params![author, first.to_string(), last.saturating_add(1.day()).to_string()],
+            )?;
+        } else {
+            let day = day.to_string();
+            tx.execute(
+                "DELETE FROM streak_pauses WHERE author=? AND start_day>=?",
+                params![author, day],
+            )?;
+            tx.execute(
+                "UPDATE streak_pauses SET end_day=?2 WHERE author=?1 AND (end_day IS NULL OR end_day>?2)",
+                params![author, day],
+            )?;
+        }
         tx.commit()?;
         Ok(Json(json!({"ok":true})))
     })
@@ -129,8 +251,14 @@ pub async fn home(
         let tx = db.transaction()?;
         let mut data = basic_home(&tx, author)?;
         if query.desk == Some(1) {
-            let desk = settings(&tx, author)?;
-            progress(&tx, author, today(&desk, &headers), &mut data)?;
+            let mut desk = settings(&tx, author)?;
+            let day = today(&desk, &headers);
+            progress(&tx, author, day, &mut data)?;
+            data["nextPause"] = json!(next_pause(&tx, author, day)?.to_string());
+            let paused = data["pause"]["first"].as_str().is_some_and(|d| *d <= *day.to_string());
+            if paused || desk["paused"] == true {
+                desk["paused"] = json!(paused);
+            }
             library(&tx, author, &mut data)?;
             data["desk"] = desk;
         }
@@ -222,6 +350,13 @@ fn progress(db: &Connection, author: i64, today: Date, data: &mut Value) -> Resu
         ));
     }
     let (streak, best) = streaks(&qualified, &pauses, today);
+    data["pause"] = pauses
+        .iter()
+        .filter(|(_, end)| *end > today)
+        .min()
+        .map_or(Value::Null, |(start, end)| {
+            json!({"first":start.to_string(),"last":end.saturating_sub(1.day()).to_string()})
+        });
     let minutes = ms / 60_000;
     let mut xp = typed / 10 + 2 * minutes;
     let mut achievements = vec![];
@@ -292,9 +427,11 @@ fn library(db: &Connection, author: i64, data: &mut Value) -> Result<()> {
                 .map_err(Error::internal)?;
         relationship |= !doc.links.is_empty();
         let mut total = 0;
+        let mut written = 0;
         for chapter in &doc.chapters {
             let words = chapter.body.split_whitespace().count();
             total += words;
+            written += usize::from(words > 0);
             let selected = data["last"]["novel"] == id && data["last"]["chapter"] == chapter.id;
             // A new manuscript may only have chapter outlines. Keep those
             // available to open without treating guidance as written text.
@@ -320,7 +457,7 @@ fn library(db: &Connection, author: i64, data: &mut Value) -> Result<()> {
         }
         manuscript |= total > 0;
         let mut item = json!({"id":id,"title":doc.title,"genre":doc.genre,"synopsis":doc.synopsis,
-            "changed":changed,"chapters":doc.chapters.len(),"words":total,"characters":doc.characters.len()});
+            "changed":changed,"chapters":doc.chapters.len(),"written":written,"words":total,"characters":doc.characters.len()});
         if let Some(c) = doc.characters.first() {
             item["spotlight"] = json!({"name":c.name,"role":c.role,"bio":c.bio.chars().take(600).collect::<String>()});
         }

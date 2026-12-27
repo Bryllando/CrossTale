@@ -12,7 +12,8 @@ use uuid::Uuid;
 mod desk;
 pub mod recovery;
 pub mod editions;
-pub use desk::{home, layout};
+pub mod sharing;
+pub use desk::{home, layout, pause, sessions};
 
 #[derive(Serialize, Deserialize)]
 struct Scene {
@@ -547,19 +548,23 @@ pub async fn save(
         // Restore is a move, so count only words added since deletion.
         let old_chapters:HashMap<_,_>=old.all_chapters().map(|c|(c.id,c.body.as_str())).collect();
         let mut added=0;
+        let mut removed=0;
         let mut last=None;
         for c in &change.document.chapters {
             let before=old_chapters.get(&c.id).copied().unwrap_or("");
             if before!=c.body {
                 last=Some(c.id.to_string());
-                added+=c.body.split_whitespace().count().saturating_sub(before.split_whitespace().count());
+                let before_words=before.split_whitespace().count();
+                let after_words=c.body.split_whitespace().count();
+                added+=after_words.saturating_sub(before_words);
+                removed+=before_words.saturating_sub(after_words);
             }
         }
         tx.execute(&format!("UPDATE novels SET title=?, document=?, revision=revision+1, changed={NOW} WHERE id=? AND author=? AND revision=?"),
             params![change.document.title,doc,id,user,change.revision])?;
         if let Some(chapter)=last {
             if let Some(activity) = change.activity {
-                desk::record(&tx, user, &headers, activity, added)?;
+                desk::record(&tx, user, &id, &headers, activity, added, removed)?;
             }
             tx.execute("INSERT INTO writing_days(author,day,words,novel,chapter) VALUES(?,date('now'),?,?,?) ON CONFLICT(author,day) DO UPDATE SET words=writing_days.words+excluded.words,novel=excluded.novel,chapter=excluded.chapter",params![user,added,id,chapter])?;
         }

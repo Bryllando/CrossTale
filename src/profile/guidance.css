@@ -1,0 +1,112 @@
+.pf-card.pf-guidance > .pf-toggle {
+  padding: 13px 0;
+  margin: 0;
+  font-size: 13px;
+}
+.pf-card.pf-guidance > .pf-toggle:first-of-type {
+  margin-top: 12px;
+  border-top: 0;
+}
+.pf-card.pf-guidance h3 {
+  margin: 14px 0 7px;
+  font: 500 13px/1.4 var(--font-sans);
+}
+.pf-guidance ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 8px;
+}
+.pf-guidance li,
+.desk-reminder,
+.studio-guide header,
+.studio-guide footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pf-guidance li {
+  padding: 8px 12px;
+  font-size: 12px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--pf-light) 30%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.pf-guidance li svg {
+  color: var(--pf-edge);
+  flex-shrink: 0;
+}
+.pf-guidance li button,
+.studio-guide footer button {
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-weight: 500;
+  border: 1px solid color-mix(in srgb, currentColor 54%, transparent);
+}
+.pf-guidance li button,
+.desk-reminder button,
+.studio-guide header button {
+  margin-left: auto;
+}
+.pf-guidance li button:is(:hover, [aria-pressed='true']),
+.studio-guide footer button:hover,
+.desk-reminder button:hover,
+.studio-guide header button:hover {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.desk-reminder {
+  margin-bottom: 15px;
+  border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-radius: 12px;
+  padding: 9px 15px;
+  font-size: 14px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.desk-reminder svg {
+  flex-shrink: 0;
+}
+.studio-guide {
+  position: fixed;
+  z-index: 30;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(368px, 100% - 24px);
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  padding: 13px 16px;
+  border: 1px solid #c59759;
+  border-radius: 16px;
+  color: #3c2b18;
+  background: #fff0d3;
+  box-shadow: 0 10px 40px #3b1e0336;
+  font: 400 13px/1.5 var(--font-sans);
+  text-align: left;
+  animation: guide-in 0.18s ease-out both;
+}
+.studio-guide p {
+  margin: 4px 0 12px;
+}
+.studio-guide header button,
+.desk-reminder button {
+  padding: 7px;
+  border-radius: 8px;
+}
+.studio-guide footer small {
+  margin-right: auto;
+}
+.studio-guide footer button:last-child {
+  background: #643f24;
+  color: white;
+}
+@keyframes guide-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+@media print {
+  .studio-guide,
+  .desk-reminder {
+    display: none;
+  }
+}

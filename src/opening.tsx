@@ -14,6 +14,7 @@ type Phase = keyof typeof messages
 const cover = document.getElementById('studio-cover')!
 const root = document.getElementById('root')!
 const status = cover.querySelector<HTMLElement>('[role=status]')!
+const ink = cover.querySelector<HTMLElement>('.cover-ink')!
 const reload = cover.querySelector('a')!
 const art = cover.querySelector('img')!
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -23,10 +24,17 @@ let owner: symbol | undefined
 let exitTimer: number | undefined
 let onReady: ((reveal: () => void) => void) | undefined
 
+// "Loading" keeps hopping while only the words after it change.
+function say(text: string) {
+  status.textContent = text
+  ink.dataset.tail = text.slice('Loading'.length)
+}
+
 // Keep the book in place through session lookup and any subsequent data or
 // code loading. Only the last owner may reveal the finished workspace.
 export function revealWhenReady(callback: NonNullable<typeof onReady>) {
   onReady = callback
+  if (!reducedMotion.matches) art.src = loop
   root.inert = true
   cover.hidden = false
 }
@@ -96,7 +104,7 @@ export function useOpening(phase: Phase | null) {
     if (!wait) show()
     cover.dataset.phase = phase
     const describe = () => {
-      status.textContent = messages[phase]
+      say(messages[phase])
       cover.dataset.phase = phase
     }
     let label: number | undefined
@@ -105,7 +113,7 @@ export function useOpening(phase: Phase | null) {
       label = window.setTimeout(describe, 420)
     } else if (!wait && (phase === 'desk' || phase === 'library')) {
       // A fast response should not flash a second label during the exit.
-      status.textContent = messages.studio
+      say(messages.studio)
       label = window.setTimeout(describe, 140)
     } else describe()
     const stalled = window.setTimeout(() => { reload.hidden = false }, 15000)

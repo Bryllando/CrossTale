@@ -9,7 +9,7 @@ use uuid::Uuid;
 
 fn kind_ok(kind: &str) -> Result<()> {
     match kind {
-        "designs" | "notes" | "author" => Ok(()),
+        "designs" | "notes" | "author" | "goals" => Ok(()),
         _ => Err(Error::bad("Unknown studio collection.")),
     }
 }
@@ -69,6 +69,23 @@ pub async fn save(
                     .is_some_and(|s| s.is_empty() || s.starts_with("data:image/webp;base64,"))
         }
         "notes" => named("title") && short("body", 100000) && short("status", 30),
+        // Daily and monthly word targets live with the desk settings instead.
+        "goals" => {
+            let day = |key: &str| {
+                item[key].as_str().is_some_and(|s| s.parse::<jiff::civil::Date>().is_ok())
+            };
+            let for_novel = match item["type"].as_str() {
+                Some("daily_time" | "weekly_words" | "weekly_sessions") => Some(false),
+                Some("novel_words" | "chapter_count") => Some(true),
+                _ => None,
+            };
+            for_novel.is_some_and(|b| b != (item["novel"] == ""))
+                && item["target"].as_u64().is_some_and(|n| (1..=10_000_000).contains(&n))
+                && item["start"].as_u64().is_some()
+                && day("created")
+                && (item["deadline"] == "" || day("deadline"))
+                && short("notes", 2000)
+        }
         _ => {
             named("title")
                 && named("byline")
@@ -106,6 +123,8 @@ pub async fn save(
                 let tier = crate::novels::editions::plan(&tx, user)?;
                 crate::novels::editions::paid(&tier)?;
             }
+        }
+        if kind == "designs" || (kind == "goals" && item["novel"] != "") {
             let source = item["novel"].as_str().unwrap_or_default();
             let exists: bool = tx.query_row("SELECT EXISTS(SELECT 1 FROM novels WHERE author=? AND id=?)",
                 params![user,source], |row| row.get(0))?;

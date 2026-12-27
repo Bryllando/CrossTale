@@ -1,6 +1,7 @@
 import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'vite'
+import { near, seats } from '../src/profile/seats.ts'
 
 const vite = await createServer({
   configFile: false,
@@ -12,6 +13,7 @@ const vite = await createServer({
 after(() => vite.close())
 const chapters = await vite.ssrLoadModule('/src/chapters.ts')
 const scenes = await vite.ssrLoadModule('/src/scenes.ts')
+const targets = await vite.ssrLoadModule('/src/progress/targets.ts')
 
 const chapter = (id, extra = {}) => ({
   id,
@@ -200,4 +202,39 @@ test('scene conversion preserves structured history and compiled reading order',
   assert.equal(scenes.textOf(combined), scenes.textOf(moved))
   assert.deepEqual(scenes.contents(saved[0]).scenes, list)
   assert.equal(scenes.contents(saved[1]).body, body)
+})
+
+test('every friend gets a seat inside the circle without touching another', () => {
+  for (let count = 0; count <= 80; count++) {
+    const all = seats(count)
+    assert.equal(all.length, count)
+    for (const [i, a] of all.entries()) {
+      // A face is 9.2 wide at full size. You take up the middle 9.6 on each side.
+      const reach = Math.hypot(a.x, a.y)
+      assert.ok(reach - 4.6 * a.size > 9.6 && reach + 4.6 * a.size < near / 10, count + ' friends')
+      for (const b of all.slice(i + 1))
+        assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > 9.6 * a.size, count + ' friends')
+    }
+  }
+})
+
+test('goal pacing compares today with an even plan from the day it was set', () => {
+  const goal = {
+    type: 'novel_words', target: 11_000, start: 1000, created: '2026-12-22', deadline: '2026-12-31',
+  }
+  const at = (current, today) => targets.pace(goal, current, today)
+  // Ten days for 10,000 words: 1,000 a day on top of the first 1,000.
+  assert.deepEqual(at(1000, '2026-12-22'), { state: 'on track', daysLeft: 10, perDay: 1000, behind: 0 })
+  assert.deepEqual(at(5000, '2026-12-27'), { state: 'behind', daysLeft: 5, perDay: 1200, behind: 1000 })
+  assert.equal(at(7000, '2026-12-27').state, 'ahead')
+  assert.equal(at(5000, '2027-01-01').state, 'overdue')
+  assert.equal(at(11_000, '2027-01-01'), undefined)
+  assert.equal(targets.pace({ ...goal, deadline: '' }, 1000, '2026-12-27'), undefined)
+  const month = targets.pace({ type: 'monthly_words', target: 2800, start: 0 }, 1400, '2027-02-15')
+  assert.deepEqual(month, { state: 'on track', daysLeft: 14, perDay: 100, behind: 0 })
+  assert.equal(targets.monday('2026-12-27'), '2026-12-21')
+  assert.equal(targets.monday('2026-12-28'), '2026-12-28')
+  assert.equal(targets.dateOf(Date.UTC(2026, 11, 27, 23), 'Asia/Manila'), '2026-12-28')
+  assert.equal(targets.autoTarget(20_000), 40_000)
+  assert.deepEqual([0, 45_000, 60_000, 3_900_000].map(targets.duration), ['0m', '45s', '1m', '1h 5m'])
 })

@@ -1,0 +1,233 @@
+/* Each part of the account waits behind a door. The open leaf swings on its hinge. */
+.sc-hall {
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sc-doors {
+  display: flex;
+  gap: 20px;
+  padding: 0 30px;
+}
+.sc-doors button {
+  display: flex;
+  flex: 0 1 330px;
+  align-items: flex-end;
+  gap: 18px;
+  min-width: 0;
+  text-align: left;
+  font: 600 17px/1.3 var(--font-display);
+}
+.sc-doors button > span:last-child {
+  padding-bottom: 20px;
+  opacity: 0.8;
+  transition: opacity 0.2s;
+}
+.sc-doors small {
+  display: block;
+  font: 400 12.5px/1.4 var(--font-sans);
+}
+.sc-doors button:is(:hover, [aria-selected='true']) > span:last-child {
+  opacity: 1;
+}
+.sc-doors button:focus-visible {
+  outline: 2px solid var(--pf-edge);
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+.sc-doors button:disabled {
+  opacity: 0.5;
+}
+.sc-frame {
+  position: relative;
+  flex: none;
+  width: 80px;
+  height: 116px;
+  border-radius: 40px 40px 0 0;
+  background: color-mix(in srgb, var(--pf-edge) 48%, var(--pf-paper));
+  perspective: 620px;
+  perspective-origin: 50% 100%;
+}
+.sc-room,
+.sc-leaf {
+  position: absolute;
+  inset: 5px 5px 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  border-radius: 35px 35px 0 0;
+}
+.sc-room {
+  overflow: hidden;
+  background: linear-gradient(
+    color-mix(in srgb, var(--pf-edge) 26%, var(--pf-light)),
+    var(--pf-light)
+  );
+}
+.sc-room svg {
+  height: 100px;
+  margin-top: 8px;
+  overflow: visible;
+  transform-origin: 50% 8px;
+}
+.sc-leaf {
+  padding-top: 28px;
+  color: var(--pf-on-edge, #fff9ef);
+  background:
+    linear-gradient(165deg, #ffffff24, transparent 62%),
+    var(--pf-edge);
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  transition: transform 0.42s var(--ease);
+}
+.sc-leaf > * {
+  backface-visibility: hidden;
+}
+.sc-leaf::before,
+.sc-leaf::after {
+  content: '';
+  position: absolute;
+  backface-visibility: hidden;
+}
+.sc-leaf::before {
+  inset: 7px 7px 9px;
+  border: 1px solid;
+  border-radius: 28px 28px 4px 4px;
+  opacity: 0.4;
+}
+.sc-leaf::after {
+  top: 58%;
+  right: 11px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+@media (hover: hover) {
+  .sc-doors button:hover:enabled:not([aria-selected='true']) .sc-leaf {
+    transform: rotateY(-14deg);
+  }
+}
+.sc-doors button[aria-selected='true'] .sc-leaf {
+  transform: rotateY(-100deg);
+}
+.sc-key {
+  fill: color-mix(in srgb, var(--pf-edge) 34%, var(--pf-paper));
+  stroke: none;
+  transition:
+    fill 0.3s,
+    transform 0.34s var(--ease);
+}
+.sc-key[data-cut='true'] {
+  fill: var(--pf-edge);
+}
+.sc-key circle {
+  stroke: var(--pf-edge);
+}
+.sc-key .sc-lines {
+  stroke: var(--pf-light);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.sc-key[data-swing='true'] {
+  animation: sc-swing 0.6s ease-out;
+}
+@keyframes sc-swing {
+  0% {
+    transform: rotate(13deg);
+  }
+  35% {
+    transform: rotate(-8deg);
+  }
+  70% {
+    transform: rotate(4deg);
+  }
+}
+.sc-hall > .pf-card {
+  min-height: 150px;
+  padding: 30px 34px 34px;
+}
+.sc-hall > .pf-card:not([data-open]) {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  border-style: dashed;
+  border-color: var(--pf-edge);
+  box-shadow: none;
+  background: none;
+}
+.sc-in {
+  animation: pf-in 0.28s ease-out;
+}
+.sc-hall .sc-in h2 {
+  font-size: 26px;
+}
+/* The key bench: the fields on the left, the key they cut on the right. */
+.sc-bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 0 40px;
+  align-items: center;
+}
+.sc-bench .pf-fields {
+  grid-template-columns: minmax(0, 1fr);
+}
+.sc-bench .pf-actions {
+  grid-column: 1 / -1;
+}
+.sc-cutter {
+  text-align: center;
+}
+.sc-cutter svg {
+  width: 100%;
+  overflow: visible;
+}
+.sc-twin {
+  transform: translateY(34px);
+}
+.sc-twin[data-cut='true'] {
+  fill: color-mix(in srgb, var(--pf-edge) 74%, black);
+  transform: none;
+}
+.sc-shavings {
+  fill: var(--pf-edge);
+}
+.sc-shavings rect {
+  opacity: 0;
+  animation: sc-shave 0.5s ease-out;
+}
+@keyframes sc-shave {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+@media (max-width: 860px) {
+  .sc-doors {
+    gap: 10px;
+    padding: 0 12px;
+  }
+  .sc-doors button {
+    flex: 1;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    text-align: center;
+    font-size: 14.5px;
+  }
+  .sc-doors button > span:last-child {
+    padding: 0;
+  }
+  .sc-doors small {
+    display: none;
+  }
+  .sc-hall > .pf-card {
+    padding: 22px 18px 24px;
+  }
+  .sc-bench {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+}

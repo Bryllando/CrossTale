@@ -76,7 +76,10 @@ export function Policy({ kind, close }: { kind: string; close: () => void }) {
           Your account email, pen name, and manuscripts are stored in this
           installation’s SQLite database. Your browser uses a session cookie to
           keep you signed in. Signing out clears that session. You can delete
-          individual novels from your library.
+          individual novels from your library. A friend can read a novel
+          only while you share it with them. While session tracking is on, the
+          database also keeps when each writing session began, its length and
+          its word count. You can turn tracking off in Preferences.
         </p>
       ) : (
         <p>

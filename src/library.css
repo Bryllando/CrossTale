@@ -8,7 +8,7 @@
 .library-page {
   width: min(100% - clamp(2rem, 7.8vw, 7.5rem), 1500px);
   margin: auto;
-  padding: clamp(2.7rem, 4vw, 4rem) 0 8rem;
+  padding: clamp(2.7rem, 4.6vw, 71px) 0 8rem;
 }
 .library-head,
 .library-controls,
@@ -52,11 +52,11 @@
 }
 .library-controls .genre-filter {
   position: relative;
-  width: 15rem;
+  width: 11.7rem;
   max-width: 100%;
   margin-right: auto;
   padding: 0 14px 0 16px;
-  gap: 12px;
+  gap: 6px;
   border-color: #88552770;
   cursor: pointer;
   transition: background .16s, border-color .16s, box-shadow .16s;
@@ -72,8 +72,7 @@
   box-shadow: 0 0 0 2px #fce3bc, 0 0 0 4px #84491f;
 }
 .genre-filter > span {
-  padding-right: 12px;
-  border-right: 1px solid #93623566;
+  padding-right: 0;
   color: #714421;
   font-size: .83rem;
 }
@@ -198,7 +197,7 @@
 .library-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px 28px;
+  gap: 22px 24px;
   margin: 0 20px;
 }
 .library-card {
@@ -209,28 +208,28 @@
 }
 .library-card:hover,
 .library-card:focus-within {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
   z-index: 1;
   box-shadow: 0 12px 20px #5029071c;
 }
 .library-card:has(details[open]) { z-index: 2; }
 .library-book {
   display: grid;
-  grid-template-columns: clamp(136px, 14vw, 186px) minmax(0, 1fr);
+  grid-template-columns: clamp(136px, 14vw, 187px) minmax(0, 1fr);
   gap: 15px;
   padding: 9px;
   text-align: left;
   width: 100%;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(117deg,#edbe7d,#f7d49e);
+  background: #eec085;
   border: 1px solid #6d462645;
   box-shadow: inset 0 1px 0 #ffe9c5, 0 7px 14px #60381423;
 }
 .library-book[aria-pressed=true] { box-shadow: 0 0 0 3px #724118; }
 .library-jacket {
   position: relative;
-  aspect-ratio: 2 / 3;
+  aspect-ratio: 187 / 290;
   align-self: start;
   width: 100%;
   border-radius: 3px 6px 6px 3px;
@@ -263,7 +262,7 @@
   border-radius: 0 6px 6px 0;
   min-width: 31px;
   padding: 4px;
-  background: #2574c4;
+  background: #3598ff;
   box-shadow: 1px 3px 6px #4a311959;
   color: white;
   font-size: .94rem;
@@ -281,7 +280,7 @@
 }
 .library-details strong {
   font-size: 1.15rem;
-  padding-right: 30px;
+  padding-right: 64px;
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
@@ -368,7 +367,18 @@
 }
 .library-menu button:hover { background: #e9bc7d82; }
 .library-menu button:last-child { color: #952722; }
-.library-count { text-align: center; font-size: .9rem; color: #664531; margin-top: 26px; }
+.library-export{
+  position:absolute;top:11px;right:39px;
+  display:grid;place-items:center;width:34px;height:34px;border-radius:8px
+}
+.library-export:hover{background:#5e37211f}
+.library-menu{right:5px;top:11px}
+.library-lost{margin:8px 28px;color:var(--soft);font-size:13px}
+.library-lost a{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media(hover:hover) and (pointer:fine){
+ .library-card:not(:hover,:focus-within,:has(details[open])) :is(.library-export,.library-menu){opacity:0}
+}
+.library-count { text-align: center; font-size: .8rem; color: #664531; margin-top: 16px; }
 .library-dialog { background: #f9d8aa; overflow-wrap: anywhere; }
 .library-dialog .fields label { min-width: 0; }
 .library-dialog .fields input[type=file] { overflow: hidden; font-size: .8rem; }

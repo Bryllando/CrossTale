@@ -103,6 +103,12 @@ try {
   profile()
   await covered('desk')
   await page.getByText('Loading your desk...', {exact:true}).waitFor()
+  // The drawn word must match the spoken status and never need the busy main thread.
+  assert.deepEqual(await page.locator('.cover-ink').evaluate(el=>({
+    text:[...el.children].map(i=>i.dataset.c).join('')+el.dataset.tail,
+    moves:[...new Set(el.getAnimations({subtree:true}).flatMap(a=>a.effect.getKeyframes().flatMap(Object.keys)))]
+      .filter(k=>!['offset','computedOffset','easing','composite'].includes(k)).sort(),
+  })),{text:'Loading your desk...',moves:['opacity','transform']})
   await screen('03-desk-wait')
   desk()
   await ready('.desk-hero')
@@ -149,6 +155,8 @@ try {
   await page.getByLabel('Accent for Writing streak').selectOption('Ocean')
   await page.getByLabel('Size of Writing streak').selectOption('2')
   await click('Ink & wax')
+  await page.getByText('Preview only.',{exact:false}).waitFor()
+  await click('Clean cards')
   await click('Add widgets')
   await click('Add Focus timer')
   await click('Continue')
@@ -161,7 +169,7 @@ try {
   assert.equal(settings.widgets[0].accent,'Ocean')
   assert.equal(settings.widgets[0].size,2)
   assert.equal(settings.widgets.length,5)
-  assert.equal(settings.style,'Ink & wax')
+  assert.equal(settings.style,'Clean cards')
   await click('Customize')
   await click('Restore defaults')
   await click('Done')
@@ -258,6 +266,7 @@ try {
   await covered('error')
   await screen('15-entry-failure')
   await page.unroute(entry)
+  assert.ok((await page.locator('#studio-cover [role=status]').boundingBox()).width > 100)
   await page.getByRole('link',{name:'Reload and try again'}).click()
   await ready('.desk-hero')
   const interrupt = await hold(apiNovel)

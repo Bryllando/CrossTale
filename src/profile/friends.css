@@ -1,0 +1,346 @@
+/* You in the middle, friends around you, and new requests waiting outside. */
+.fr-page {
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  container-type: inline-size;
+}
+.fr-page .fr-private {
+  padding: 14px 20px;
+  margin-bottom: 20px;
+}
+.fr-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 22px;
+  align-items: start;
+}
+.fr-side {
+  grid-area: 1 / 2 / 3;
+}
+.fr-tools,
+.fr-side {
+  display: grid;
+  gap: 22px;
+}
+.fr-tools {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.fr-page .pf-card h2 {
+  font-size: 19px;
+}
+.fr-grid .pf-card {
+  padding: 18px 20px 20px;
+}
+.fr-grid .pf-search {
+  margin: 12px 0 0;
+}
+.fr-grid .pf-search input {
+  flex: 1;
+  min-width: 0;
+}
+.fr-grid li {
+  display: grid;
+  gap: 10px;
+  padding: 14px 0 2px;
+}
+.fr-grid li + li {
+  margin-top: 12px;
+  border-top: 1px solid var(--pf-line);
+}
+.fr-page .pf-buttons {
+  gap: 7px;
+}
+.fr-page .pf-buttons .pf-btn {
+  min-height: 38px;
+  padding: 7px 13px;
+}
+.fr-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.fr-person > div {
+  min-width: 0;
+}
+.fr-person .pf-avatar {
+  flex: none;
+  width: 44px;
+  font-size: 17px;
+}
+.fr-person small {
+  display: block;
+  font-size: 12px;
+}
+.fr-page details summary {
+  list-style: none;
+  cursor: pointer;
+}
+.fr-page details summary::-webkit-details-marker {
+  display: none;
+}
+.fr-page details h2 {
+  justify-content: space-between;
+}
+.fr-page details h2 svg {
+  transition: transform 0.2s var(--ease);
+}
+.fr-page details[open] h2 svg {
+  transform: rotate(180deg);
+}
+.fr-page details > p {
+  margin-top: 14px;
+}
+
+.fr-circle {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 700px;
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+.fr-circle > svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.fr-circle path {
+  fill: none;
+  stroke: var(--pf-edge);
+}
+.fr-circle .fr-far {
+  fill: color-mix(in srgb, var(--pf-light) 46%, transparent);
+  stroke-width: 2;
+  stroke-dasharray: 3 11;
+  stroke-linecap: round;
+}
+.fr-circle .fr-near {
+  fill: color-mix(in srgb, var(--pf-edge) 15%, var(--pf-light));
+  stroke-width: 4.5;
+  stroke-dasharray: 1;
+  transition: fill 0.2s;
+  animation: fr-draw 0.8s var(--ease);
+}
+@keyframes fr-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.fr-circle[data-aimed='true'] .fr-near {
+  fill: color-mix(in srgb, var(--pf-edge) 38%, var(--pf-light));
+}
+.fr-circle .fr-echo {
+  stroke-width: 1.2;
+  opacity: 0.7;
+}
+.fr-circle .fr-middle {
+  fill: var(--pf-edge);
+  stroke: none;
+}
+.fr-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: 26%;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.fr-label + .fr-label {
+  left: auto;
+  right: 0;
+}
+.fr-label strong {
+  display: block;
+}
+.fr-label b {
+  display: inline-grid;
+  place-items: center;
+  min-width: 23px;
+  height: 23px;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 12px;
+  color: var(--pf-on-edge, #fff9ef);
+  background: var(--pf-edge);
+}
+.fr-you {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--pf-on-edge, #fff9ef);
+  transform: translate(-50%, -50%);
+}
+.fr-circle .pf-avatar {
+  border-radius: 50%;
+}
+.fr-you .pf-avatar {
+  width: 11.5cqw;
+  font-size: 4cqw;
+}
+.fr-none {
+  position: absolute;
+  inset: 63% 24% auto;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+}
+/* Only transforms move, so a seat change glides without a new layout. */
+.fr-dot {
+  --face: calc(max(9.2cqw, 42px) * var(--size));
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  transform: translate(
+    calc(-50% + var(--x) * 1cqw),
+    calc(var(--face) / -2 + var(--y) * 1cqw)
+  );
+  transition:
+    transform 0.5s var(--ease),
+    translate 0.3s var(--ease),
+    opacity 0.2s;
+  animation: fr-arrive 0.45s var(--ease) backwards;
+}
+@keyframes fr-arrive {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+.fr-dot .pf-avatar {
+  width: var(--face);
+  font-size: calc(var(--face) * 0.38);
+  box-shadow:
+    0 0 0 3px var(--pf-light),
+    0 6px 14px #3a1a0640;
+  transition: scale 0.2s var(--ease);
+}
+.fr-dot > span:last-child {
+  max-width: calc(var(--face) * 1.75);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.fr-dot:is(:hover, :focus-visible, [aria-expanded='true'], [data-found='true'])
+  .pf-avatar {
+  scale: 1.12;
+}
+.fr-dot:is(:focus-visible, [aria-expanded='true'], [data-found='true'], [data-state='incoming'])
+  .pf-avatar {
+  box-shadow:
+    0 0 0 3px var(--pf-edge),
+    0 6px 14px #3a1a0640;
+}
+.fr-dot:focus-visible {
+  outline: none;
+}
+.fr-dot:focus-visible .pf-avatar {
+  outline: 2px solid var(--pf-edge);
+  outline-offset: 5px;
+}
+.fr-dot[data-found='false'] {
+  opacity: 0.3;
+}
+.fr-dot[data-state='incoming'] {
+  cursor: grab;
+  touch-action: none;
+}
+.fr-dot[data-held] {
+  z-index: 9;
+  cursor: grabbing;
+  transition: none;
+}
+/* With many friends, names show only for the one you point at or search for. */
+[data-names='hover'] .fr-dot[data-state='friends'] > span:last-child {
+  position: absolute;
+  top: calc(100% + 4px);
+  max-width: none;
+  padding: 3px 9px;
+  border-radius: 8px;
+  color: var(--pf-on-edge, #fff9ef);
+  background: var(--pf-edge);
+  opacity: 0;
+  pointer-events: none;
+}
+[data-names='hover']
+  .fr-dot:is(:hover, :focus-visible, [aria-expanded='true'], [data-found='true']) {
+  z-index: 5;
+}
+[data-names='hover']
+  .fr-dot:is(:hover, :focus-visible, [aria-expanded='true'], [data-found='true'])
+  > span:last-child {
+  opacity: 1 !important;
+}
+.fr-pop {
+  position: absolute;
+  z-index: 12;
+  display: grid;
+  gap: 11px;
+  width: 288px;
+  max-width: calc(100% - 8px);
+  padding: 16px;
+  border: 1px solid var(--pf-line);
+  border-radius: 16px;
+  background: var(--pf-light);
+  box-shadow: 0 12px 30px #3a1a0638;
+  animation: pf-in 0.24s var(--ease);
+}
+.fr-pop:focus {
+  outline: none;
+}
+.fr-pop > button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+}
+.fr-pop .fr-person {
+  padding-right: 30px;
+}
+.fr-pop > p {
+  max-height: 96px;
+  overflow: auto;
+  font-size: 13.5px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+@container (max-width: 860px) {
+  .fr-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+  .fr-side {
+    grid-area: auto;
+  }
+}
+@container (max-width: 560px) {
+  .fr-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fr-label {
+    font-size: 12px;
+  }
+  /* The card that opens on a tap has the full name. */
+  .fr-label[data-waiting='true'] span,
+  .fr-circle[data-names='wide'] .fr-dot[data-state='friends'] > span:last-child {
+    display: none;
+  }
+  .fr-dot {
+    font-size: 11px;
+    gap: 3px;
+  }
+}

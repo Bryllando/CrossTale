@@ -803,7 +803,7 @@
     0 0 0 12px #905b2a, 0 30px 50px -8px #48230863;
 }
 :root[data-journey="loading"] #studio-cover > * {
-  animation: show-page 200ms ease 240ms both;
+  animation: show-page 200ms ease 600ms both;
 }
 :root[data-journey]::view-transition-image-pair(root) {
   animation: reveal-binding var(--camera);

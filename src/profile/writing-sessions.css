@@ -1,0 +1,95 @@
+.session-options fieldset {
+  min-width: 0;
+}
+.session-options fieldset:disabled {
+  opacity: 0.65;
+}
+.session-options h3 {
+  margin-top: 24px;
+  font-size: 13px;
+}
+.session-options .pf-toggle {
+  margin: 0;
+  padding: 12px 0;
+  border-top: 0;
+  border-bottom: 1px solid var(--pf-line);
+  line-height: 1.35;
+}
+.session-options .pf-toggle strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+.session-options .pf-toggle small {
+  display: block;
+  font-size: 12px;
+}
+.session-options .pf-toggle i {
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+}
+.session-options .pf-toggle i::before {
+  width: 16px;
+  height: 16px;
+}
+.session-options .pf-toggle[aria-checked='true'] i::before {
+  transform: translateX(16px);
+}
+.session-options .session-delay {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  align-items: center;
+  margin: 3px 0 14px;
+  font-size: 12px;
+}
+.session-delay output {
+  background: color-mix(in srgb, var(--pf-edge) 10%, transparent);
+  color: var(--pf-edge);
+  border-radius: 6px;
+  font-weight: 600;
+  padding: 1px 8px;
+}
+.session-options .session-delay input[type='range'] {
+  grid-column: 1 / -1;
+  accent-color: var(--pf-edge);
+  width: 100%;
+  height: 16px;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  cursor: pointer;
+}
+.session-streak {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+}
+.session-streak p {
+  flex: 1 1 200px;
+  margin: 0;
+}
+.session-streak strong {
+  display: block;
+  font-size: 13px;
+}
+.streak-pause form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.streak-pause label {
+  display: grid;
+  gap: 5px;
+}
+.streak-pause input {
+  width: 100%;
+}
+.streak-pause form button {
+  justify-self: start;
+  align-self: end;
+}

@@ -1,10 +1,44 @@
-import { useState } from 'react'
-import { Check, LockKeyhole, Palette, PenLine, Search } from 'lucide-react'
+import { useDeferredValue, useEffect, useState } from 'react'
+import { Clock, PenLine, RefreshCw, Search } from 'lucide-react'
 import type { Edition } from '../editions/types'
-import { api } from '../model'
-import { settings, styles, type Desk, type HomeData } from '../home/desk'
-import { Heading, Loading, Toggle, useResource, useAction } from './shared'
+import { saveDesk, settings, type Desk, type HomeData } from '../home/desk'
+import { Heading, Loading, useResource, useAction } from './shared'
+import { useChangePreferences, usePreferences } from '../preferences'
+import Appearance from './Appearance'
+import WritingSessions from './WritingSessions'
+import Guidance, { Notifications } from './Guidance'
+import LayoutPreferences from './LayoutPreferences'
+import './preferences-panel.css'
 
+const device = Intl.DateTimeFormat().resolvedOptions().timeZone
+const zones = [
+  ...new Set(['UTC', device, ...Intl.supportedValuesOf('timeZone')]),
+]
+// Hundreds of options are slow to lay out. Add them after the panel appears.
+function Zones({ active }: { active: string }) {
+  return useDeferredValue(zones, active ? [active] : []).map((z) => (
+    <option key={z} value={z}>
+      {z === 'UTC' ? 'UTC (Coordinated Universal Time)' : z}
+    </option>
+  ))
+}
+function ClockFace({ zone }: { zone: string }) {
+  const [now, set] = useState(() => new Date())
+  useEffect(() => {
+    const timer = window.setInterval(() => set(new Date()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  return (
+    <time>
+      {now.toLocaleTimeString('en-US', {
+        timeZone: zone || device,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      })}
+    </time>
+  )
+}
 export default function Preferences({
   edition,
   update,
@@ -12,31 +46,40 @@ export default function Preferences({
   edition: Edition
   update: (e: Edition) => void
 }) {
-  const { data, error, reload } = useResource<HomeData>('home?desk=1')
+  const {
+    data,
+    error,
+    reload,
+    set: store,
+  } = useResource<HomeData>('home?desk=1')
   const [query, search] = useState('')
-  const [theme, preview] = useState(edition.style.theme)
+  const prefs = usePreferences(),
+    change = useChangePreferences()
   const [patch, set] = useState<Partial<Desk>>({})
-  const styleAction = useAction(),
-    deskAction = useAction()
+  const [zone, pick] = useState<string>()
+  const goals = useAction(),
+    timezone = useAction()
   if (!data) return <Loading error={error} retry={reload} />
-  const desk = { ...settings(data), ...patch }
+  const saved = settings(data)
+  const desk = { ...saved, ...patch }
+  const activeZone = zone ?? saved.timezone
   const match = (terms: string) =>
-    terms.toLowerCase().includes(query.trim().toLowerCase())
-  const look = match(
-    'Appearance theme display choose your look forest imperial parchment midnight colors',
+    query
+      .toLowerCase()
+      .trim()
+      .split(/\s+/)
+      .every((word) => terms.toLowerCase().includes(word))
+  const appearance = match(
+    'appearance display list scrollbars collapse sub-chapters with their chapter board studio theme light dark ivory study moonlit ink forest ledger evergreen velvet winter mulled wine halloween ember smoke rosewood lavender reverie rosewater atelier imperial background image position dim blur parchment seasonal effects desk style home dashboard ink spots wax notebook clean cards writer’s desk mode follow my device',
   )
-  const layout = match(
-    'Dashboard layout desk style ink spots notebook clean cards wax',
+  const sessions = match(
+    'writing sessions session tracker pill tracking paste detection continue across chapters removed words lower my goals hide very short sessions idle handlers auto-pause after auto-end pause your streak plan',
   )
-  const writing = match(
-    'writing daily monthly word goals time zone timezone streak pause',
-  )
-  const locked = (name: string) =>
-    name === 'imperial'
-      ? edition.plan !== 'legend'
-      : name !== 'parchment' && edition.plan === 'wanderer'
+  const targets = match('writing goals daily monthly word goal')
+  const time = match('timezone time zone active device clock')
+  const props = { prefs, change, match }
   return (
-    <>
+    <div className="pref-panel">
       <Heading
         title="Preferences"
         action={
@@ -52,115 +95,43 @@ export default function Preferences({
           </span>
         }
       >
-        Make the studio fit your writing routine.
+        Make the space yours — tune your look, sessions, timezone, navigation,
+        and notifications.
       </Heading>
-      <div className="pf-stack">
-        {look && (
-          <div className="pf-card">
-            <h2>
-              <Palette />
-              Theme &amp; display
-            </h2>
-            <p>Choose your look. Preview any theme before applying it.</p>
-            <div className="pf-themes">
-              {['parchment', 'forest', 'midnight', 'imperial'].map((v) => (
-                <button
-                  key={v}
-                  data-theme={v}
-                  aria-pressed={theme === v}
-                  onClick={() => preview(v)}
-                >
-                  <span aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                  {v}
-                  {locked(v) ? (
-                    <LockKeyhole size={15} />
-                  ) : edition.style.theme === v ? (
-                    <Check size={16} />
-                  ) : null}
-                </button>
-              ))}
-            </div>
-            <div className="pf-actions">
-              {locked(theme) ? (
-                <a className="pf-btn" href="/plans">
-                  <LockKeyhole />
-                  {theme === 'imperial'
-                    ? 'Unlock with Legend'
-                    : 'Unlock with Storyteller or Legend'}
-                </a>
-              ) : (
-                <button
-                  className="pf-cta"
-                  disabled={theme === edition.style.theme || styleAction.busy}
-                  onClick={() =>
-                    styleAction.run(
-                      async () =>
-                        update(
-                          await api<Edition>('membership/style', 'PUT', {
-                            ...edition.style,
-                            theme,
-                          }),
-                        ),
-                      'Theme applied.',
-                    )
-                  }
-                >
-                  Apply theme
-                </button>
-              )}
-              {styleAction.notice}
-            </div>
-          </div>
+      <div className="pref-results">
+        {appearance && (
+          <Appearance
+            edition={edition}
+            update={update}
+            desk={saved}
+            reload={reload}
+          />
         )}
-        {(layout || writing) && (
-          <form
-            className="pf-stack"
-            onSubmit={(e) => {
-              e.preventDefault()
-              deskAction.run(async () => {
-                // Preserve widget order, notes and the timer even if another tab updated them.
-                const latest = await api<HomeData>('home?desk=1')
-                await api('home', 'PUT', {
-                  desk: { ...settings(latest), ...patch },
-                })
-                reload()
-              }, 'Preferences saved.')
-            }}
-          >
-            {layout && (
-              <div className="pf-card">
-                <h2>Dashboard style</h2>
-                <div className="pf-pills">
-                  {styles.map((style) => (
-                    <button
-                      type="button"
-                      key={style}
-                      aria-pressed={desk.style === style}
-                      onClick={() => set({ ...patch, style })}
-                    >
-                      {style}
-                    </button>
-                  ))}
-                </div>
-                <Toggle
-                  label="Ink spots"
-                  description="Add decorative ink marks to your dashboard."
-                  checked={desk.ink}
-                  change={(ink) => set({ ...patch, ink })}
-                />
-              </div>
+        <div className="pref-columns">
+          <div className="pf-stack">
+            {sessions && (
+              <WritingSessions
+                prefs={prefs}
+                change={change}
+                data={data}
+                reload={reload}
+              />
             )}
-            {writing && (
-              <div className="pf-card">
+            {targets && (
+              <form
+                className="pf-card"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  goals.run(async () => {
+                    store(await saveDesk(patch))
+                    set({})
+                  }, 'Preferences saved.')
+                }}
+              >
                 <h2>
-                  <PenLine />
-                  Writing goals
+                  <PenLine /> Writing goals
                 </h2>
-                <div className="pf-fields">
+                <div className="pref-split">
                   <label>
                     Daily word goal
                     <input
@@ -170,7 +141,7 @@ export default function Preferences({
                       max={1000000}
                       value={desk.daily || ''}
                       onChange={(e) =>
-                        set({ ...patch, daily: Number(e.target.value) })
+                        set({ ...patch, daily: +e.target.value })
                       }
                     />
                   </label>
@@ -182,64 +153,86 @@ export default function Preferences({
                       min={1}
                       max={30000000}
                       value={desk.goal || ''}
-                      onChange={(e) =>
-                        set({ ...patch, goal: Number(e.target.value) })
-                      }
+                      onChange={(e) => set({ ...patch, goal: +e.target.value })}
                     />
                   </label>
+                </div>
+                <div className="pref-commands">
+                  <button
+                    className="pf-cta"
+                    disabled={
+                      goals.busy ||
+                      !desk.daily ||
+                      !desk.goal ||
+                      !Object.keys(patch).some(
+                        (k) => desk[k as keyof Desk] !== saved[k as keyof Desk],
+                      )
+                    }
+                  >
+                    Save preferences
+                  </button>
+                  {goals.notice}
+                </div>
+              </form>
+            )}
+          </div>
+          <div className="pf-stack">
+            {time && (
+              <section className="pf-card">
+                <h2>
+                  <Clock />
+                  Timezone
+                </h2>
+                <p>
+                  Your local midnight starts each new day for writing totals and
+                  goals.
+                </p>
+                <div className="pref-clock">
                   <label>
-                    Time zone
+                    Active timezone
                     <select
-                      value={desk.timezone}
-                      onChange={(e) =>
-                        set({ ...patch, timezone: e.target.value })
-                      }
+                      value={activeZone}
+                      onChange={(e) => pick(e.target.value)}
                     >
                       <option value="">Use browser time zone</option>
-                      {['UTC', ...Intl.supportedValuesOf('timeZone')].map(
-                        (z) => (
-                          <option key={z}>{z}</option>
-                        ),
-                      )}
+                      <Zones active={activeZone} />
                     </select>
                   </label>
+                  <ClockFace zone={activeZone} />
                 </div>
-                <Toggle
-                  label="Pause writing streak"
-                  description="Keep your streak while you take a break. Paused days don’t add to the count."
-                  checked={desk.paused}
-                  change={(paused) => set({ ...patch, paused })}
-                />
-              </div>
+                <button className="pf-btn" onClick={() => pick(device)}>
+                  <RefreshCw />
+                  Match device: {device}
+                </button>
+                <div className="pref-commands">
+                  <button
+                    className="pf-cta"
+                    disabled={timezone.busy || activeZone === saved.timezone}
+                    onClick={() =>
+                      timezone.run(async () => {
+                        store(await saveDesk({ timezone: activeZone }))
+                        pick(undefined)
+                      }, 'Timezone saved.')
+                    }
+                  >
+                    Save timezone
+                  </button>
+                  {timezone.notice}
+                </div>
+              </section>
             )}
-            <div className="pf-actions">
-              <button
-                className="pf-cta"
-                disabled={
-                  deskAction.busy ||
-                  !desk.daily ||
-                  !desk.goal ||
-                  !Object.keys(patch).some(
-                    (k) =>
-                      desk[k as keyof Desk] !== settings(data)[k as keyof Desk],
-                  )
-                }
-              >
-                Save preferences
-              </button>
-              {deskAction.notice}
-            </div>
-          </form>
-        )}
-        {!look && !layout && !writing && (
-          <div className="pf-card">
-            No settings match your search.{' '}
-            <button className="pf-link" onClick={() => search('')}>
-              Show all settings
-            </button>
+            <LayoutPreferences {...props} />
+            <Notifications {...props} />
           </div>
-        )}
+        </div>
+        <Guidance {...props} />
+        <div className="pf-card pref-none">
+          No settings match your search.{' '}
+          <button className="pf-link" onClick={() => search('')}>
+            Show all settings
+          </button>
+        </div>
       </div>
-    </>
+    </div>
   )
 }

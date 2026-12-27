@@ -1,0 +1,512 @@
+/* The same palette drives the live preview and the saved studio. */
+:root {
+  --paper-ground: #ddc69c;
+  --paper-card: #f0e1c3;
+  --paper-field: #f6ebd6;
+  --paper-ink: #372516;
+  --paper-muted: #624d36;
+  --paper-accent: #774d2d;
+  --paper-selected: #e1c99e;
+  --paper-on: #fffaf1;
+  --paper-line: #ffffff74;
+}
+:root[data-edition-theme='forest'] {
+  --paper-ground: #b7c1a4;
+  --paper-card: #dae4ce;
+  --paper-field: #eef1e8;
+  --paper-ink: #243a2a;
+  --paper-accent: #48613d;
+  --paper-muted: #48583c;
+  --paper-selected: #c0d0ae;
+}
+:root[data-edition-theme='ivory'] {
+  --paper-ground: #e2ded4;
+  --paper-card: #f7f4ee;
+  --paper-field: #fffefa;
+  --paper-ink: #393024;
+  --paper-accent: #74604d;
+  --paper-selected: #e8dfd1;
+}
+:root[data-edition-theme='rosewater'] {
+  --paper-ground: #d3aaae;
+  --paper-card: #f1d5d7;
+  --paper-field: #fbecee;
+  --paper-ink: #472034;
+  --paper-muted: #6f384e;
+  --paper-accent: #8e3c56;
+  --paper-selected: #e7b8c1;
+}
+:root[data-edition-theme='lavender'] {
+  --paper-ground: #beb0d5;
+  --paper-card: #e5dbf4;
+  --paper-field: #f6f1fc;
+  --paper-ink: #362651;
+  --paper-muted: #5c4970;
+  --paper-accent: #6b4e92;
+  --paper-selected: #d0bfea;
+}
+:root[data-edition-theme='imperial'] {
+  --paper-ground: #cf9c7a;
+  --paper-card: #f0d2b3;
+  --paper-accent: #7b2634;
+  --paper-selected: #ecc29b;
+}
+:root[data-dark-look='true'] {
+  --paper-ground: #100f13;
+  --paper-card: #201f24;
+  --paper-field: #2b292d;
+  --paper-ink: #f4eee4;
+  --paper-muted: #d5c8be;
+  --paper-accent: #e3ac73;
+  --paper-selected: #322d2b;
+  --paper-on: #201512;
+  --paper-line: #ffffff1e;
+  color-scheme: dark;
+}
+:root[data-edition-theme='midnight'] {
+  --paper-ground: #0e111c;
+  --paper-card: #1a2133;
+  --paper-field: #202a40;
+  --paper-selected: #232e44;
+  --paper-ink: #e5eaf5;
+  --paper-muted: #b5bfd3;
+  --paper-accent: #9ab1dc;
+  --paper-on: #131c2d;
+}
+:root[data-edition-theme='mulled'] {
+  --paper-ground: #240d15;
+  --paper-card: #38141f;
+  --paper-field: #4c202b;
+  --paper-selected: #572334;
+  --paper-accent: #f5a9b2;
+}
+:root[data-edition-theme='evergreen'] {
+  --paper-ground: #091f1a;
+  --paper-card: #133028;
+  --paper-field: #1a4137;
+  --paper-selected: #20483e;
+  --paper-accent: #a1d5b7;
+}
+:root[data-edition-theme='rosewood'] {
+  --paper-ground: #28161e;
+  --paper-card: #40242d;
+  --paper-field: #55343c;
+  --paper-selected: #62383c;
+  --paper-accent: #f2b399;
+}
+:root[data-edition-theme='ember'] {
+  --paper-ground: #19131d;
+  --paper-card: #302232;
+  --paper-field: #3c293a;
+  --paper-selected: #553649;
+  --paper-accent: #ffb36c;
+}
+:root[data-edition-theme] .ed-page.pf-page,
+:root[data-edition-theme]:not([data-edition-theme='parchment'])
+  :is(.desk, .novel-library, .workspace, .studio-collection, .ed-page) {
+  background:
+    linear-gradient(
+      111deg,
+      color-mix(in srgb, var(--paper-card) 80%, transparent),
+      color-mix(in srgb, var(--paper-ground) 88%, transparent)
+    ),
+    url('/art/paper-grain.webp'), var(--paper-ground);
+  color: var(--paper-ink);
+  --pf-paper: var(--paper-card);
+  --pf-edge: var(--paper-accent);
+  --pf-light: var(--paper-field);
+  --pf-line: var(--paper-line);
+  --pf-on-edge: var(--paper-on);
+  --ed-edge: var(--paper-accent);
+  --ed-page: var(--paper-card);
+  --ed-desk: var(--paper-ground);
+}
+:root[data-edition-theme]:not([data-edition-theme='parchment'])
+  :is(.desk, .novel-library, .workspace, .studio-collection) {
+  --paper: var(--paper-card);
+  --outline: var(--paper-line);
+  --ink: var(--paper-ink);
+  --base: var(--paper-accent);
+  --card: var(--paper-card);
+  --accent: var(--paper-accent);
+  --soft: var(--paper-muted);
+}
+:root[data-edition-theme]:not([data-edition-theme='parchment'])
+  :is(
+    .paper-nav,
+    .library-book,
+    .library-controls .tool,
+    .home-widget,
+    .chapter-card,
+    .chapter-controls .tool,
+    .gn-card,
+    .gn-tool,
+    .studio-card
+  ) {
+  background: var(--paper-card);
+  color: var(--paper-ink);
+  --nav-paper: var(--paper-card);
+}
+:root[data-edition-theme]:not([data-edition-theme='parchment'])
+  :is(
+    .paper-nav nav button,
+    .library-meta,
+    .library-synopsis,
+    .library-count,
+    .novel-totals,
+    .library-meta b,
+    .library-meta time,
+    .desk-hero h1,
+    .desk-hero p,
+    .desk-section,
+    .home-widget h2,
+    .chapter-card strong,
+    .chapter-card p,
+    .chapter-card small,
+    .chapter-card .scene-meta
+  ) {
+  color: var(--paper-ink);
+}
+:root[data-dark-look='true']
+  .pf-page
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    .pf-nav button:not([aria-current]),
+    .pf-signout,
+    .pf-name,
+    .pf-btn,
+    .pf-back,
+    .pf-identity,
+    .pf-toggle,
+    .pf-popup,
+    .pf-fields label,
+    .pf-edition,
+    .pf-subnav button
+  ) {
+  color: var(--paper-ink);
+}
+:root[data-dark-look='true']
+  .pf-page
+  :is(
+    .pf-card,
+    .pf-sidebar,
+    .pf-btn,
+    .pf-identity,
+    .pf-back,
+    .pf-signout,
+    .pf-popup,
+    .pf-edition,
+    .pf-portrait button
+  ) {
+  background: var(--paper-card);
+  border-color: var(--paper-line);
+}
+:root[data-dark-look='true']
+  .pf-page
+  :is(
+    .pf-heading p,
+    .pf-card p,
+    .pf-card em,
+    .pf-card small,
+    .pf-group-title p,
+    .pf-caption,
+    .pf-toggle small,
+    .pf-inline span,
+    .pf-notice,
+    .pf-card label
+  ) {
+  color: var(--paper-muted);
+}
+:root[data-dark-look='true']
+  .pf-page
+  :is(
+    .pf-cta,
+    .pf-nav button[aria-current],
+    .pf-pills button[aria-pressed='true']
+  ) {
+  color: var(--paper-on);
+  background: var(--paper-accent);
+}
+:root[data-dark-look='true']
+  .pf-page
+  :is(
+    .pf-panel input:not([type='range']),
+    .pf-panel textarea,
+    .pf-panel select,
+    .pf-section-toggle,
+    .pf-section-list[data-open='true']
+  ) {
+  background: var(--paper-field);
+  color: var(--paper-ink);
+  border-color: var(--paper-line);
+}
+:root[data-dark-look='true']
+  .pf-page
+  :is(.pf-panel button.pf-link, .pf-card h2 svg) {
+  color: var(--paper-accent);
+}
+:root[data-dark-look='true'] .pf-page .pf-toggle i {
+  background: #7d8190;
+}
+:root[data-dark-look='true'] .pf-page .pf-toggle[aria-checked='true'] i {
+  background: var(--paper-accent);
+}
+:root[data-dark-look='true'] .pf-page .pf-toggle i:before {
+  background: var(--paper-ground);
+}
+:root[data-dark-look='true']
+  :is(.workspace, .novel-library, .desk, .studio-collection)
+  :is(
+    dialog,
+    .account-popup,
+    .library-menu,
+    .editor-paper,
+    .chapter-list,
+    .studio-nav,
+    .desk-challenge,
+    .desk-buttons,
+    .home-widget,
+    .chapter-card,
+    .library-book,
+    .gn-card,
+    .tool,
+    .desk-link,
+    .chapter-controls
+  ) {
+  color-scheme: light;
+}
+:root[data-dark-look='true']
+  :is(
+    dialog,
+    .ex-libris,
+    .library-menu div,
+    .first-steps,
+    .first-design,
+    .editor-paper,
+    .print-book,
+    .edition-list article,
+    .designer-controls
+  ) {
+  color: #372516;
+  --ink: #372516;
+  --soft: #684938;
+}
+/* The top bar's menus use the dark card, so their ink has to be light. */
+:root[data-dark-look='true'] .account-popup {
+  color: var(--paper-ink);
+  border-color: var(--paper-line);
+}
+:root[data-dark-look='true']
+  .account-popup
+  > :not(.ex-libris)
+  button:not(.fresh):hover,
+:root[data-dark-look='true'] .account-popup > button:hover {
+  background: #ffffff17;
+}
+:root[data-dark-look='true'] .account-popup .fresh {
+  color: #372516;
+}
+:root[data-dark-look='true'] .account-popup .account-exit {
+  color: #ffb3a3;
+}
+:root[data-dark-look='true'] .paper-nav [data-tip]::after {
+  color: var(--paper-card);
+  background: var(--paper-ink);
+}
+:root[data-dark-look='true']
+  .desk
+  :is(.home-widget :is(p, small), .sprint-info :is(p, strong, small)) {
+  color: var(--paper-muted);
+}
+:root[data-dark-look='true'] .desk-level > b {
+  background: #ffffff17;
+}
+/* Home dialogs stay on light paper, so restore the light palette inside them. */
+:root[data-dark-look='true'] .desk dialog {
+  --base: #835022;
+  --paper: #f8dfb8;
+  --outline: #74421945;
+  --accent: var(--base);
+}
+:root[data-dark-look='true'] :is(.ed-page:not(.pf-page), .workspace.writing) {
+  color-scheme: light;
+  --ed-edge: #374160;
+  --ed-page: #e0e4f4;
+  --ed-desk: #c2c7d7;
+}
+:root[data-scrollbars='false']
+  :is(
+    .chapter-entries,
+    .chapter-grid,
+    .scene-cards,
+    .chapter-list,
+    .character-grid,
+    .studio-collection,
+    .mood-gallery,
+    .library-grid,
+    .gn-grid,
+    .workspace-main,
+    .studio-content,
+    .moodboard-list
+  ) {
+  scrollbar-width: none;
+}
+:root:is([data-custom-paper], [data-ink-spots='true'])
+  :is(
+    .ed-page.pf-page,
+    .desk,
+    .novel-library,
+    .workspace:not(.writing),
+    .studio-collection
+  ) {
+  isolation: isolate;
+}
+:root[data-custom-paper]
+  :is(
+    .ed-page.pf-page,
+    .desk,
+    .novel-library,
+    .workspace:not(.writing),
+    .studio-collection
+  )::before {
+  content: '';
+  position: fixed;
+  inset: -24px;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--custom-photo) var(--photo-position) / cover no-repeat;
+  filter: blur(var(--photo-blur));
+  opacity: calc(1 - var(--photo-dim));
+}
+:root[data-ink-spots='true']
+  :is(
+    .ed-page.pf-page,
+    .novel-library,
+    .workspace:not(.writing),
+    .studio-collection
+  )::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.17;
+  background:
+    radial-gradient(
+      ellipse 14px 17px at 97% 14%,
+      var(--paper-accent) 94%,
+      transparent
+    ),
+    radial-gradient(
+      circle at 96% 16%,
+      var(--paper-accent) 3px,
+      transparent 4px
+    ),
+    radial-gradient(
+      ellipse 18px 13px at 19% 79%,
+      var(--paper-accent) 92%,
+      transparent
+    ),
+    radial-gradient(circle at 21% 80%, var(--paper-accent) 4px, transparent 5px);
+}
+.season-dust {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 6;
+  pointer-events: none;
+  color: var(--paper-accent);
+}
+.season-dust i {
+  position: absolute;
+  top: -20px;
+  animation: pref-drift 15s linear infinite;
+  font-size: 13px;
+  opacity: 0.46;
+}
+.season-dust[data-mode='subtle'] i:nth-child(even) {
+  display: none;
+}
+.season-dust[data-mode='subtle'] {
+  opacity: 0.42;
+}
+@keyframes pref-drift {
+  to {
+    transform: translate(36px, 105vh) rotate(180deg);
+  }
+}
+.settings-failure {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  padding: 12px 20px;
+  border-radius: 14px;
+  background: #602419;
+  color: white;
+}
+:root[data-edition-theme]:not([data-edition-theme='parchment']) .notes-page {
+  --note-paper: var(--paper-card);
+  --note-ink: var(--paper-ink);
+  --note-accent: var(--paper-accent);
+  --note-muted: var(--paper-muted);
+  --note-line: var(--paper-line);
+  --note-hover: var(--paper-field);
+}
+:root[data-dark-look='true'] .paper-home img {
+  filter: brightness(0) invert(0.95);
+}
+:root[data-dark-look='true'] .paper-nav nav button:not(.paper-home)::after {
+  background: var(--paper-accent);
+}
+:root[data-dark-look='true']
+  :is(
+    .desk-kicker,
+    .genre-filter > span,
+    .genre-filter > strong,
+    .paper-nav nav button:is(:hover, [aria-current])
+  ) {
+  color: var(--paper-accent);
+}
+:root[data-dark-look='true']
+  :is(.home-widget, .desk-challenge, .desk-section, .desk-options) {
+  color: var(--paper-ink);
+  background: var(--paper-card);
+}
+:root[data-dark-look='true']
+  .desk
+  :is(
+    .desk-link.main-action,
+    .desk-link[aria-pressed='true'],
+    .desk-calendar button[aria-pressed='true']
+  ) {
+  color: var(--paper-on);
+  background: var(--paper-accent);
+}
+:root[data-dark-look='true']
+  .desk
+  :is(
+    .desk-link:not(.main-action):not([aria-pressed='true']):hover,
+    .widget-tools button:hover,
+    .widget-head button:hover,
+    .widget-choices button:hover
+  ) {
+  background: var(--paper-field);
+  color: var(--paper-ink);
+}
+:root[data-dark-look='true']
+  .desk
+  :is(.home-widget input, .widget-tools select, .desk-options select) {
+  background: var(--paper-field);
+  color: var(--paper-ink);
+  color-scheme: dark;
+}
+@media (prefers-reduced-motion: reduce), print {
+  .season-dust {
+    display: none;
+  }
+}

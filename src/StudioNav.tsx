@@ -1,12 +1,22 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from 'react'
 import {
   Bell,
   BookOpen,
   Check,
+  ChevronDown,
   CircleHelp,
   ExternalLink,
   File,
   Gauge,
+  GraduationCap,
   Image,
   Lightbulb,
   LogOut,
@@ -24,12 +34,16 @@ import {
 } from 'lucide-react'
 import { api, message, type Author } from './model'
 import { Dialog } from './shared'
+import { darkThemes, usePreferences, useSavePreferences } from './preferences'
 import { AuthorDetails, usePrintAuthor } from './designs/AuthorDetails'
 import type { HomeData } from './home/desk'
 import './studio-nav.css'
 import {Seal} from './editions/Engraving'
 import {usagePath} from './editions/types'
 import plans from './editions/plans.json'
+import ModeSwitch, { currentMode, modes } from './ModeSwitch'
+
+const Guides = lazy(() => import('./guides/Guides'))
 
 export type NavProps = {
   author: Author
@@ -78,13 +92,22 @@ export function StudioNavWithProfile({
 }: NavProps & { identity: ReturnType<typeof usePrintAuthor> }) {
   const { data: profile, error, reload, loading } = identity
   const popover = useRef<HTMLDivElement>(null)
-  const profileButton = useRef<HTMLButtonElement>(null)
-  const bell = useRef<HTMLButtonElement>(null)
-  const [menu, setMenu] = useState<'profile' | 'bell'>()
+  const trigger = useRef<HTMLButtonElement>(null)
+  const [menu, setMenu] = useState<'mode' | 'profile' | 'bell'>()
+  // The last menu stays on the page while it fades out.
+  const [shown, keep] = useState(menu)
+  if (menu && menu !== shown) keep(menu)
+  const mode = currentMode()
+  const [, modeName, , , ModeIcon] = mode
   const [panel, show] = useState('')
+  // Stays undefined until the first opening, so the text only loads on request.
+  const [guides, openGuides] = useState<boolean>()
   const unreadKey = 'read:designer-1:' + author.email
   const [unread, mark] = useState(() => preference(unreadKey, '') !== 'yes')
-  const [theme, choose] = useState(() => preference('paper-tone', 'parchment'))
+  const prefs=usePreferences()
+  const saveAppearance=useSavePreferences()
+  const night=prefs.follow ? matchMedia('(prefers-color-scheme: dark)').matches : darkThemes.includes(author.edition?.style.theme || '')
+  const [modeError,reportMode]=useState('')
   const path = location.pathname
   const initial = (profile.penName || author.name).trim()[0]?.toUpperCase()
   const picture = author.accountPhoto || profile.photo
@@ -93,8 +116,14 @@ export function StudioNavWithProfile({
   const plan = edition?.plan ?? 'wanderer'
 
   function dismiss() {
-    if (menu) (menu === 'profile' ? profileButton : bell).current?.focus()
+    if (menu) trigger.current?.focus()
     setMenu(undefined)
+  }
+  function toggle(name: typeof menu) {
+    return (e: MouseEvent<HTMLButtonElement>) => {
+      trigger.current = e.currentTarget
+      setMenu(menu === name ? undefined : name)
+    }
   }
   function open(label: string) {
     dismiss()
@@ -129,13 +158,6 @@ export function StudioNavWithProfile({
       document.removeEventListener('focusin', outside)
     }
   }, [menu])
-  useEffect(() => {
-    document.documentElement.dataset.paper = theme
-    remember('paper-tone', theme)
-    return () => {
-      delete document.documentElement.dataset.paper
-    }
-  }, [theme])
   return (
     <>
       <header className="paper-nav">
@@ -149,7 +171,7 @@ export function StudioNavWithProfile({
             <img alt="" src="/brand/swords.svg" width="32" height="32" />
             <span>CrosSTales</span>
           </button>
-          {links.map(([url, label, Icon]) => {
+          {mode === modes[0] && links.map(([url, label, Icon]) => {
             const selected =
               path === url ||
               path.startsWith(url + '/') ||
@@ -177,33 +199,86 @@ export function StudioNavWithProfile({
         <div className="paper-account">
           {children}
           <div className="account-triggers" ref={popover}>
+            <div className="mode-menu">
+              <button
+                aria-label={'Mode: ' + modeName}
+                aria-expanded={menu === 'mode'}
+                onClick={toggle('mode')}
+              >
+                <ModeIcon size={16} />
+                <span>{modeName}</span>
+                <ChevronDown size={15} />
+              </button>
+              {shown === 'mode' && (
+                <section
+                  className="account-popup"
+                  data-open={menu === 'mode'}
+                  aria-label="Switch mode"
+                >
+                  {modes.map((m) => {
+                    const [id, label, url, hint, Icon] = m
+                    return (
+                      <button
+                        key={id}
+                        aria-current={m === mode}
+                        onClick={() => (path === url ? dismiss() : visit(url))}
+                      >
+                        <i>
+                          <Icon />
+                        </i>
+                        <span>
+                          {label}
+                          <small>{hint}</small>
+                        </span>
+                        {m === mode && <Check />}
+                      </button>
+                    )
+                  })}
+                </section>
+              )}
+            </div>
+            <button
+              className="paper-round"
+              aria-label="Progress"
+              data-tip="Progress"
+              onClick={() => visit('/progress')}
+            >
+              <TrendingUp size={20} />
+            </button>
+            <button
+              className="paper-round"
+              aria-label="Guides and blog"
+              data-tip="Guides and blog"
+              aria-haspopup="dialog"
+              aria-expanded={!!guides}
+              onClick={() => openGuides(true)}
+            >
+              <GraduationCap size={20} />
+            </button>
             <button
               className="paper-bell"
               aria-label={unread ? 'Notifications (1 unread)' : 'Notifications'}
-              ref={bell}
-              title="Notifications"
+              data-tip="Notifications"
               aria-expanded={menu === 'bell'}
-              onClick={() => setMenu(menu === 'bell' ? undefined : 'bell')}
+              onClick={toggle('bell')}
             >
               <Bell size={20} />
               {unread && <b>1</b>}
             </button>
             <button
               className="paper-profile"
-              ref={profileButton}
               aria-label="Open profile menu"
-              title={author.name}
+              data-tip="Your account"
               aria-expanded={menu === 'profile'}
-              onClick={() =>
-                setMenu(menu === 'profile' ? undefined : 'profile')
-              }
+              onClick={toggle('profile')}
             >
               <span>{avatar}</span>
               {unread && <i />}
             </button>
-            {menu === 'bell' && (
+            {shown === 'bell' && (
               <section
                 className="account-popup alert-box"
+                data-open={menu === 'bell'}
                 aria-label="Notifications"
               >
                 <strong>Notifications</strong>
@@ -231,14 +306,18 @@ export function StudioNavWithProfile({
                 )}
               </section>
             )}
-            {menu === 'profile' && (
-              <section className="account-popup" aria-label="Profile menu">
+            {shown === 'profile' && (
+              <section
+                className="account-popup"
+                data-open={menu === 'profile'}
+                aria-label="Profile menu"
+              >
                 <div className={'ex-libris ed-profile-'+(edition?.style.banner || 'valley')}>
                   <small>EX LIBRIS</small>
                   <button
                     className="account-settings"
                     aria-label="Settings"
-                    title="Settings"
+                    data-tip="Settings"
                     onClick={() => open('Settings')}
                   >
                     <Settings />
@@ -269,10 +348,12 @@ export function StudioNavWithProfile({
                     </div>
                   </div>
                 </div>
+                {modeError&&<p role="alert">{modeError}</p>}
+                <ModeSwitch go={visit}/>
                 <div className="account-icons">
                   <button
                     aria-label="Community"
-                    title="Community"
+                    data-tip="Community"
                     onClick={() => visit('/community/connect')}
                   >
                     <UserPlus />
@@ -280,47 +361,57 @@ export function StudioNavWithProfile({
                   <button
                     role="switch"
                     aria-label="Dark mode"
-                    aria-checked={theme === 'night'}
-                    title="Dark mode"
+                    aria-checked={night}
+                    data-tip="Dark mode"
                     onClick={() =>
-                      choose(theme === 'night' ? 'parchment' : 'night')
+                      saveAppearance({theme:night?'parchment':'dark',follow:false}).then(()=>reportMode('')).catch(e=>reportMode(message(e)))
                     }
                   >
                     <Moon />
                   </button>
                   <button
                     aria-label="Appearance"
-                    title="Appearance"
-                    onClick={() => open('Appearance')}
+                    data-tip="Appearance"
+                    onClick={() => visit('/profile/me')}
                   >
                     <Palette />
                   </button>
                   <button
                     aria-label="Book designs"
-                    title="Book designs"
+                    data-tip="Book designs"
                     onClick={() => visit('/designs')}
                   >
                     <BookOpenText />
                   </button>
                   <button
                     aria-label="My novels"
-                    title="My novels"
+                    data-tip="My novels"
                     onClick={() => visit('/novels')}
                   >
                     <LibraryBig />
                   </button>
                   <button
                     aria-label="Cover gallery"
-                    title="Cover gallery"
+                    data-tip="Cover gallery"
                     onClick={() => open('Cover gallery')}
                   >
                     <Image />
                   </button>
                 </div>
                 <div className="account-grid">
-                  <button onClick={() => open('Progress')}>
+                  <button onClick={() => visit('/progress')}>
                     <TrendingUp />
                     Progress
+                  </button>
+                  <button
+                    className="account-guides"
+                    onClick={() => {
+                      dismiss()
+                      openGuides(true)
+                    }}
+                  >
+                    <GraduationCap />
+                    Guides and blog
                   </button>
                   <button onClick={() => open('Feature requests')}>
                     <Lightbulb />
@@ -362,6 +453,11 @@ export function StudioNavWithProfile({
           </div>
         </div>
       </header>
+      {guides !== undefined && (
+        <Suspense>
+          <Guides open={guides} close={() => openGuides(false)} />
+        </Suspense>
+      )}
       {panel &&
       (panel === 'Author details' || panel === 'Settings') &&
       !error ? (
@@ -383,8 +479,6 @@ export function StudioNavWithProfile({
             panel={panel}
             close={() => show('')}
             go={visit}
-            choose={choose}
-            theme={theme}
             error={error}
             reload={reload}
           />
@@ -398,16 +492,12 @@ function NavPanel({
   panel,
   close,
   go,
-  choose,
-  theme,
   error,
   reload,
 }: {
   panel: string
   close: () => void
   go: (url: string) => void
-  choose: (theme: string) => void
-  theme: string
   error: string
   reload: () => void
 }) {
@@ -415,13 +505,13 @@ function NavPanel({
   const [failure, fail] = useState('')
   const [busy, wait] = useState(false)
   const [sent, done] = useState(false)
-  const stats = ['Progress', 'Cover gallery'].includes(panel)
+  const covers = panel === 'Cover gallery'
   useEffect(() => {
-    if (stats)
+    if (covers)
       api<HomeData>('home?desk=1')
         .then(set)
         .catch((e) => fail(message(e)))
-  }, [stats])
+  }, [covers])
   return (
     <Dialog className="nav-info" title={panel} close={close}>
       {failure && <p role="alert">{failure}</p>}
@@ -430,27 +520,8 @@ function NavPanel({
           {error} <button onClick={reload}>Retry</button>
         </p>
       )}
-      {stats && !desk && !failure && <p role="status">Loading…</p>}
-      {panel === 'Progress' && desk && (
-        <>
-          <p>
-            {desk.words} typed words · {desk.minutes} minutes · {desk.xp} XP
-          </p>
-          <p>
-            {desk.streak} days in a row · {desk.today} words today
-          </p>
-          <button
-            className="primary"
-            onClick={() => {
-              close()
-              go('/home')
-            }}
-          >
-            Open writing desk
-          </button>
-        </>
-      )}
-      {panel === 'Cover gallery' && desk && (
+      {covers && !desk && !failure && <p role="status">Loading…</p>}
+      {covers && desk && (
         <div className="cover-list">
           {!desk.shelf.length && <p>Add your first novel in Novels.</p>}
           {desk.shelf.map((n) => (
@@ -512,20 +583,6 @@ function NavPanel({
             Open Designer
           </button>
         </>
-      )}
-      {panel === 'Appearance' && (
-        <div className="flex flex-wrap gap-2">
-          {['parchment', 'cream', 'night'].map((t) => (
-            <button
-              key={t}
-              className={theme === t ? 'primary' : 'outline'}
-              aria-pressed={theme === t}
-              onClick={() => choose(t)}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
       )}
       {panel === 'Help & support' && (
         <>

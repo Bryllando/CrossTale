@@ -62,12 +62,41 @@ html:has(#root:empty), html.opening-studio, html.opening-studio body {
   opacity: .64;
 }
 .cover-wordmark::after { transform: scaleX(-1) }
-#studio-cover [role="status"] {
+#studio-cover [role="status"], .cover-ink {
   text-align: center;
-  margin: 18px 12px 0;
-  font: 400 clamp(.76rem, 2vw, .96rem)/1.5 Cinzel, Georgia, serif;
+  margin: 22px 12px 0;
+  font: 400 clamp(.82rem, 2vw, 1.04rem)/1.5 Cinzel, Georgia, serif;
   letter-spacing: .13em; text-transform: uppercase;
-  animation: ink-pulse 2s ease infinite;
+}
+#studio-cover:not([data-phase="error"]) [role="status"] {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#studio-cover[data-phase="error"] .cover-ink { display: none }
+/* Only transform and opacity move, so the letters stay smooth while the page
+   behind them is busy loading. */
+.cover-ink { white-space: pre }
+.cover-ink i {
+  position: relative;
+  display: inline-block;
+  font-style: normal;
+  transform-origin: 50% 85%;
+  animation: ink-hop 1.9s calc(var(--i) * 85ms) infinite;
+}
+.cover-ink i::before { content: attr(data-c) }
+.cover-ink i::after {
+  content: attr(data-c);
+  position: absolute;
+  inset: 0;
+  color: #b4501c;
+  opacity: 0;
+  animation: ink-glow 1.9s calc(var(--i) * 85ms) infinite;
+}
+.cover-ink::after {
+  content: attr(data-tail);
+  animation: ink-pulse 1.9s ease-in-out infinite;
 }
 @media (max-height: 380px) {
   .cover-emblem { width: min(32vh, 100px) }
@@ -78,7 +107,19 @@ html:has(#root:empty), html.opening-studio, html.opening-studio body {
 
 @keyframes ink-pulse {
   0%,100% { opacity:.6 }
-  50% { opacity:1; text-shadow:0 0 8px #8b572b66 }
+  50% { opacity:1 }
+}
+/* The same lift, overshoot and settle as the stone and swords in the logo. */
+@keyframes ink-hop {
+  0% { transform: none; animation-timing-function: cubic-bezier(.2,.7,.26,1) }
+  13% { transform: translateY(-.55em) rotate(-5deg) scale(1.06); animation-timing-function: cubic-bezier(.4,0,.68,.54) }
+  25% { transform: translateY(.05em) scale(1.12,.84); animation-timing-function: ease-out }
+  34% { transform: translateY(-.08em) scale(.98,1.04); animation-timing-function: ease-in-out }
+  42%,100% { transform: none }
+}
+@keyframes ink-glow {
+  0%,36%,100% { opacity: 0 }
+  13% { opacity: 1 }
 }
 @media (prefers-reduced-motion:reduce) {
   #studio-cover, #studio-cover *, #studio-cover *::after {

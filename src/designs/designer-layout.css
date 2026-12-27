@@ -1,0 +1,227 @@
+/* Every view shares the same manuscript elements and print rules. */
+@media screen {
+  .edition-view[data-designer] {
+    --proof-paper: #f7dbb0;
+    --proof-light: #fff1d9;
+    --proof-line: #60360f32;
+    --proof-offset: 111px;
+    gap: 18px;
+    grid-template-columns: minmax(160px, 18%) 1fr minmax(180px, 19%);
+    grid-template-areas:
+      'tools tools tools'
+      'outline pages settings';
+  }
+  .edition-view[data-designer='studio'] {
+    grid-template-areas:
+      'tools tools tools'
+      'outline pages settings'
+      'status status status';
+  }
+  .edition-view[data-designer='menu'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'tools' 'pages';
+  }
+  .edition-view[data-designer] .edition-pages {
+    grid-area: pages;
+    min-width: 0;
+    align-self: start;
+    margin-block: 0;
+  }
+  .edition-view[data-designer] .edition-pages > * {
+    scroll-margin-top: var(--proof-offset);
+  }
+  .edition-view[data-designer]
+    :is(.edition-tools, .proof-outline, .proof-settings, .proof-status) {
+    background: var(--proof-paper);
+    color: #382318;
+    box-shadow:
+      0 4px 20px #4b250b19,
+      inset 0 1px #fff8;
+    border-radius: 12px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: 12px;
+  }
+  .edition-view[data-designer] .edition-tools {
+    grid-area: tools;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    position: relative;
+    top: auto;
+    z-index: 2;
+    margin: 0;
+    gap: 8px;
+  }
+  .edition-view[data-designer] .edition-tools h1 {
+    flex: 1 1 190px;
+    font-size: 20px;
+    margin-inline: 8px;
+  }
+  .edition-view[data-designer] .edition-tools button:not(.ink-action) {
+    padding: 9px;
+    background: var(--proof-light);
+  }
+  .edition-view[data-designer] .edition-tools .ink-action {
+    color: #fff9f2;
+    font-size: 13px;
+  }
+  .edition-view[data-designer] .edition-tools p[role='alert'] {
+    flex-basis: 100%;
+    color: #842921;
+  }
+  .proof-outline,
+  .proof-settings {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+    position: sticky;
+    top: var(--proof-offset);
+    max-height: calc(100dvh - var(--proof-offset) - 62px);
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  .proof-outline {
+    grid-area: outline;
+  }
+  .proof-settings {
+    grid-area: settings;
+  }
+  :is(.proof-outline, .proof-settings) strong {
+    border-bottom: 1px solid var(--proof-line);
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+  :is(.proof-outline, .proof-settings) button,
+  .proof-menu summary {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    gap: 9px;
+    padding: 7px;
+    border-radius: 7px;
+    cursor: pointer;
+    min-height: 36px;
+    font-size: 12px;
+  }
+  .proof-outline button {
+    min-width: 0;
+  }
+  :is(.proof-outline, .proof-menu) button span {
+    min-width: 17px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: #704428;
+  }
+  [data-designer='classic'] .proof-outline button span {
+    display: grid;
+    place-content: center;
+    flex: 0 0 26px;
+    aspect-ratio: 2/3;
+    background: #fffaf0;
+    border: 1px solid var(--proof-line);
+    box-shadow: 0 2px 4px #562a111c;
+  }
+  .proof-settings button {
+    background: var(--proof-light);
+  }
+  .edition-view[data-designer] button:not(.ink-action):enabled:hover,
+  .proof-menu summary:hover,
+  .proof-menu [open] summary {
+    background: var(--proof-line);
+  }
+  .proof-status {
+    grid-area: status;
+    position: sticky;
+    bottom: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .proof-menu {
+    order: 5;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--proof-line);
+    padding-top: 5px;
+    position: relative;
+  }
+  .proof-menu summary {
+    list-style: none;
+    padding-inline: 12px;
+    font-size: 13px;
+  }
+  .proof-menu details {
+    position: relative;
+  }
+  .proof-menu details div {
+    position: absolute;
+    left: 0;
+    top: 100%;
+    width: min(236px, 76vw);
+    max-height: 42dvh;
+    overflow-y: auto;
+    background: var(--proof-light);
+    border: 1px solid var(--proof-line);
+    border-radius: 8px;
+    padding: 4px;
+    box-shadow: 0 12px 22px #44230822;
+  }
+  .proof-menu details button {
+    width: 100%;
+    justify-content: flex-start;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+}
+@media screen and (max-width: 900px) {
+  .edition-view[data-designer] .edition-pages {
+    margin-top: 16px;
+  }
+  .proof-outline,
+  .proof-settings {
+    display: flex;
+    align-items: center;
+    position: static;
+    gap: 6px;
+    white-space: nowrap;
+    max-height: none;
+    margin-top: 6px;
+  }
+  :is(.proof-outline, .proof-settings) strong {
+    border: 0;
+    font-size: 12px;
+    margin: 0;
+    padding: 0 5px 0 0;
+  }
+  :is(.proof-outline, .proof-settings) button {
+    flex-shrink: 0;
+    white-space: normal;
+    max-width: 175px;
+    line-height: 1.25;
+  }
+}
+@media screen and (max-width: 610px) {
+  .proof-menu details {
+    position: static;
+  }
+  .proof-menu summary {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  .proof-menu details:nth-last-child(-n + 2) div {
+    left: auto;
+    right: 0;
+  }
+}
+@media print {
+  .proof-outline,
+  .proof-settings,
+  .proof-status {
+    display: none;
+  }
+}

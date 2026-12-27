@@ -1,0 +1,131 @@
+.mode-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 3px;
+  border: 1px solid #8d5b3340;
+  border-radius: 99px;
+  background: #fffaed38;
+}
+.mode-switch::before {
+  content: '';
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 6px) / 3);
+  border-radius: 99px;
+  background: var(--pf-edge, var(--paper-accent, #754526));
+  transform: translateX(calc(var(--at) * 100%));
+  transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.mode-switch button {
+  position: relative;
+  min-height: 32px;
+  padding: 0 8px !important;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  border-radius: 99px;
+  transition: color 0.2s;
+}
+.mode-switch button[aria-pressed='true'] {
+  color: var(--pf-on-edge, var(--paper-on, #fff9ef)) !important;
+  background: none !important;
+}
+.mode-switch button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.mode-switch :is(svg, small) {
+  display: none;
+}
+.pf-sidebar > .mode-switch {
+  flex-shrink: 0;
+  margin-top: 12px;
+}
+/* A tall sidebar has room for each mode's icon and what it is for. */
+@media (min-width: 861px) and (min-height: 860px) {
+  .pf-layout[data-navigation='sidebar'] > .pf-sidebar > .mode-switch {
+    grid-template-columns: 1fr;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .pf-layout[data-navigation='sidebar'] .mode-switch::before {
+    inset: 0 0 auto;
+    width: auto;
+    height: calc(100% / 3);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--pf-edge) 15%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pf-edge) 55%, transparent);
+    transform: translateY(calc(var(--at) * 100%));
+  }
+  .pf-layout[data-navigation='sidebar'] .mode-switch button {
+    display: flex;
+    justify-content: flex-start;
+    gap: 11px;
+    min-height: 50px;
+    padding: 6px 13px !important;
+    text-align: left;
+    border-radius: 12px;
+    color: inherit !important;
+  }
+  .pf-layout[data-navigation='sidebar'] .mode-switch svg {
+    display: block;
+  }
+  .pf-layout[data-navigation='sidebar'] .mode-switch [aria-pressed='true'] svg {
+    color: var(--pf-edge);
+  }
+  .pf-layout[data-navigation='sidebar'] .mode-switch small {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.35;
+  }
+}
+@media (max-width: 860px) {
+  .pf-sidebar > .mode-switch {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin: 0 0 10px;
+  }
+}
+@media (min-width: 861px) {
+  .pf-layout[data-navigation='top'] .mode-switch {
+    grid-area: 1 / 3;
+    justify-self: start;
+    margin: 0;
+  }
+  .pf-layout[data-navigation='tabs'] .mode-switch {
+    grid-template-columns: 1fr;
+    margin-right: 6px;
+    border-left: 0;
+    border-radius: 0 12px 12px 0;
+  }
+  .pf-layout[data-navigation='tabs'] .mode-switch::before {
+    inset: 3px 3px auto;
+    width: auto;
+    height: calc((100% - 6px) / 3);
+    border-radius: 10px;
+    transform: translateY(calc(var(--at) * 100%));
+  }
+  .pf-layout[data-navigation='tabs'] .mode-switch button {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mode-switch::before {
+    transition: none;
+  }
+}
+.account-popup .mode-switch {
+  margin: 10px 0;
+  padding: 3px;
+  border: 1px solid #8d5b3340;
+  border-radius: 99px;
+}
+.account-popup .mode-switch button {
+  display: block;
+  text-align: center;
+  font-weight: 600;
+  border-radius: 99px;
+}

@@ -507,6 +507,8 @@
   gap: 0;
   overflow: hidden;
 }
+.chapter-fold { flex-shrink:0; min-width:26px; color:inherit; background:#58342b14; border-radius:7px; font-size:20px; }
+.chapter-fold:hover {background:#58342b30}
 .chapter-strip .chapter-card {
   max-width: none;
   flex: 0 0 235px;

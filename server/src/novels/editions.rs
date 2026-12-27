@@ -22,7 +22,7 @@ pub(crate) fn paid(plan: &str) -> Result<()> {
     }
     Ok(())
 }
-fn allowed_style(tier: &str, style: &Value) -> bool {
+pub(crate) fn allowed_style(tier: &str, style: &Value) -> bool {
     let permits = |key: &str, common: &[&str], pro: &[&str], legend: &[&str]| {
         let Some(s) = style[key].as_str() else {
             return false;
@@ -39,12 +39,7 @@ fn allowed_style(tier: &str, style: &Value) -> bool {
             &["Storykeeper", "Cartographer"],
             &["Keeper of Legends"],
         )
-        && permits(
-            "theme",
-            &["parchment"],
-            &["forest", "midnight"],
-            &["imperial"],
-        )
+        && preferences::theme_allowed(tier, style["theme"].as_str().unwrap_or(""))
 }
 pub fn summary(db: &Connection, author: i64) -> Result<Value> {
     let tier = plan(db, author)?;
@@ -57,6 +52,9 @@ pub fn summary(db: &Connection, author: i64) -> Result<Value> {
         .optional()?
         .and_then(|s| serde_json::from_str(&s).ok())
         .unwrap_or(Value::Null);
+    if style.is_object() && !preferences::theme_allowed(&tier, style["theme"].as_str().unwrap_or("")) {
+        style["theme"] = json!("parchment");
+    }
     if !allowed_style(&tier, &style) {
         style = json!({"frame":"plain","banner":"valley","title":"Author","theme":"parchment"});
     }
@@ -67,7 +65,9 @@ pub fn summary(db: &Connection, author: i64) -> Result<Value> {
             |r| r.get::<_, i64>(0),
         )
         .optional()?;
-    Ok(json!({"plan":tier,"style":style,"mode":billing::mode(),"until":until}))
+    let prefs = preferences::effective(db, author, &tier)?;
+    Ok(json!({"plan":tier,"style":style,"mode":billing::mode(),"until":until,
+        "preferences":prefs, "winterFree":preferences::winter_free()}))
 }
 
 pub async fn style(

@@ -10,6 +10,19 @@ export type PrintAuthor = {
   pronouns?: string
   visibility?: 'private' | 'friends' | 'authors'
   requests?: boolean
+  banner?: string
+  cover?: {
+    design: 'classic' | 'antique' | 'scrapbook' | 'celestial' | 'botanical'
+    color:
+      | 'chestnut'
+      | 'oxblood'
+      | 'forest'
+      | 'midnight'
+      | 'plum'
+      | 'teal'
+      | 'charcoal'
+      | 'rose'
+  }
   id: string
   revision: number
   penName: string

@@ -10,6 +10,8 @@
     "build:server": "node scripts/rust.mjs build",
     "test:chapters": "node --test tests/chapters.test.mjs",
     "test:profile": "npm run build && npm run build:server && node tests/profile.mjs",
+    "test:preferences": "npm run build && npm run build:server && node tests/preferences.mjs",
+    "test:progress": "npm run build && npm run build:server && node tests/progress.mjs",
     "test:editions": "npm run build && npm run build:server && node tests/editions.mjs",
     "test:api": "npm run build:server && node --test tests/api.test.mjs tests/activity.test.mjs",
     "test:loading": "node tests/loading-browser.mjs",

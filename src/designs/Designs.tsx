@@ -1,4 +1,10 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 import {
   ArrowDown,
   ArrowLeft,
@@ -19,15 +25,17 @@ import {
   type Novel,
   type RecordData,
 } from '../model'
-import {canUse} from '../editions/types'
+import { canUse } from '../editions/types'
 import { arrange } from '../chapters'
 import { exportBook } from '../export'
 import { Dialog } from '../shared'
 import { StudioNavWithProfile, type NavProps } from '../StudioNav'
 import FirstWins from '../home/FirstWins'
 import { useOpening } from '../opening'
+import { usePreferences } from '../preferences'
 import { AuthorDetails, usePrintAuthor } from './AuthorDetails'
 import './designs.css'
+import './designer-layout.css'
 
 const sizes = [
   ['Pocketbook', 4.25, 6.87, 'Mass market'],
@@ -109,6 +117,8 @@ function MiniPage({ design, chapter }: { design: Design; chapter?: Chapter }) {
   )
 }
 
+type DesignField = 'title' | 'byline' | 'dedication' | 'font' | 'size'
+
 function Setup({
   premium,
   books,
@@ -117,6 +127,7 @@ function Setup({
   save,
   authorSetup,
   defaultName,
+  field,
 }: {
   books: BookCard[]
   initial: Design
@@ -125,7 +136,15 @@ function Setup({
   premium: boolean
   authorSetup: () => void
   defaultName: string
+  field?: DesignField
 }) {
+  const form = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    if (field)
+      form.current
+        ?.querySelector<HTMLElement>('[data-edit="' + field + '"]')
+        ?.focus()
+  }, [field])
   const [draft, set] = useState(initial)
   const [dirty, change] = useState(false)
   const [discard, confirm] = useState(false)
@@ -198,6 +217,7 @@ function Setup({
         close={exit}
       >
         <form
+          ref={form}
           onSubmit={async (e) => {
             e.preventDefault()
             if (!doc || busy || !chosen.length) return
@@ -374,6 +394,7 @@ function Setup({
                     key={name}
                     type="button"
                     title={note}
+                    data-edit={draft.size === name ? 'size' : undefined}
                     aria-pressed={draft.size === name}
                     aria-label={'Page size ' + name}
                     onClick={() =>
@@ -417,6 +438,7 @@ function Setup({
                 <input
                   type="search"
                   aria-label="Search fonts"
+                  data-edit="font"
                   placeholder="Search fonts…"
                   value={query}
                   onChange={(e) => search(e.target.value)}
@@ -449,6 +471,7 @@ function Setup({
               <label>
                 Design name
                 <input
+                  data-edit="title"
                   maxLength={240}
                   placeholder={doc ? heading : 'Book Design'}
                   value={draft.title}
@@ -458,6 +481,7 @@ function Setup({
               <label>
                 Author on the pages
                 <input
+                  data-edit="byline"
                   maxLength={240}
                   required
                   value={draft.byline}
@@ -468,8 +492,25 @@ function Setup({
                 Change the byline here for this book, or set a pen name for new
                 designs.
               </p>
-              {premium ? <label className="ed-print-choice"><input type="checkbox" checked={!!draft.illuminated} onChange={e=>patch({illuminated:e.target.checked})}/> Illuminated openings · Print / PDF</label> :
-                <a className="subtle" href="/plans" target="_blank" rel="noopener">Illuminated openings · Storyteller &amp; Legend ↗</a>}
+              {premium ? (
+                <label className="ed-print-choice">
+                  <input
+                    type="checkbox"
+                    checked={!!draft.illuminated}
+                    onChange={(e) => patch({ illuminated: e.target.checked })}
+                  />{' '}
+                  Illuminated openings · Print / PDF
+                </label>
+              ) : (
+                <a
+                  className="subtle"
+                  href="/plans"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Illuminated openings · Storyteller &amp; Legend ↗
+                </a>
+              )}
               <button type="button" className="subtle" onClick={authorSetup}>
                 Set your pen name
               </button>
@@ -486,6 +527,7 @@ function Setup({
                 <label>
                   Dedication
                   <textarea
+                    data-edit="dedication"
                     maxLength={5000}
                     value={draft.dedication}
                     onChange={(e) => patch({ dedication: e.target.value })}
@@ -538,6 +580,38 @@ function Setup({
   )
 }
 
+function DesignMenu({
+  label,
+  children,
+}: {
+  label: string
+  children: ReactNode
+}) {
+  return (
+    <details
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget))
+          e.currentTarget.open = false
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.currentTarget.open = false
+          e.currentTarget.querySelector('summary')?.focus()
+        }
+      }}
+    >
+      <summary>{label}</summary>
+      <div
+        onClick={(e) =>
+          e.currentTarget.closest('details')?.removeAttribute('open')
+        }
+      >
+        {children}
+      </div>
+    </details>
+  )
+}
+
 function Edition({
   design,
   doc,
@@ -546,9 +620,10 @@ function Edition({
 }: {
   design: Design
   doc: Novel
-  edit: () => void
+  edit: (field?: DesignField) => void
   back: () => void
 }) {
+  const { designer } = usePreferences()
   const chapters = selected(doc, design.chapters)
   const manuscript = {
     ...doc,
@@ -560,16 +635,66 @@ function Edition({
     },
   }
   const missing = chapters.length !== design.chapters.length
+  const outline = ['Title page', ...chapters.map((c) => c.title)].map(
+    (title, index) => (
+      <button
+        key={index}
+        onClick={() => {
+          const target = document.getElementById('proof-' + index)
+          target?.focus({ preventScroll: true })
+          target?.scrollIntoView({ block: 'start' })
+        }}
+      >
+        <span aria-hidden="true">{index || 'T'}</span>
+        {title}
+      </button>
+    ),
+  )
+  const downloads = (
+    <>
+      <button disabled={missing} onClick={() => window.print()}>
+        Print / PDF
+      </button>
+      {['epub', 'docx', 'txt'].map((k) => (
+        <button
+          disabled={missing}
+          key={k}
+          onClick={() => exportBook(manuscript, k)}
+        >
+          <Download size={15} />
+          {k.toUpperCase()}
+        </button>
+      ))}
+    </>
+  )
   return (
-    <div className="edition-view">
+    <div className="edition-view" data-designer={designer}>
       <div className="edition-tools">
         <button onClick={back}>
           <ArrowLeft size={16} />
           All designs
         </button>
         <h1>{design.title}</h1>
-        <p>{summary(design)}</p>
-        <button className="ink-action" onClick={edit}>
+        {designer === 'menu' && (
+          <nav aria-label="Book menus" className="proof-menu">
+            <DesignMenu label="File">{downloads}</DesignMenu>
+            <DesignMenu label="Edit">
+              <button onClick={() => edit('title')}>Design name</button>
+              <button onClick={() => edit('byline')}>Author name</button>
+            </DesignMenu>
+            <DesignMenu label="View">{outline}</DesignMenu>
+            <DesignMenu label="Insert">
+              <button onClick={() => edit('dedication')}>Dedication</button>
+            </DesignMenu>
+            <DesignMenu label="Format">
+              <button onClick={() => edit('size')}>Page size</button>
+              <button onClick={() => edit('font')}>Body font</button>
+            </DesignMenu>
+          </nav>
+        )}
+        {designer === 'classic' && downloads}
+        {designer === 'menu' && <p>{summary(design)}</p>}
+        <button className="ink-action" onClick={() => edit()}>
           Edit design
         </button>
         {missing && (
@@ -578,20 +703,25 @@ function Edition({
             exporting.
           </p>
         )}
-        <button disabled={missing} onClick={() => window.print()}>
-          Print / PDF
-        </button>
-        {['epub', 'docx', 'txt'].map((k) => (
-          <button
-            disabled={missing}
-            key={k}
-            onClick={() => exportBook(manuscript, k)}
-          >
-            <Download size={15} />
-            {k.toUpperCase()}
-          </button>
-        ))}
       </div>
+      {designer !== 'menu' && (
+        <>
+          <nav className="proof-outline" aria-label="Jump to a page">
+            <strong>{designer === 'classic' ? 'Pages' : 'Outline'}</strong>
+            {outline}
+          </nav>
+          <aside className="proof-settings" aria-label="Book settings">
+            <strong>Book settings</strong>
+            <button onClick={() => edit('size')}>
+              {design.size} · {design.width}″ × {design.height}″
+            </button>
+            <button onClick={() => edit('font')}>{design.font}</button>
+            <button onClick={() => edit('byline')}>{design.byline}</button>
+            <button onClick={() => edit('dedication')}>Dedication</button>
+            {designer === 'studio' && downloads}
+          </aside>
+        </>
+      )}
       <style>
         {'@media print { @page {size: ' +
           Number(design.width) +
@@ -600,7 +730,7 @@ function Edition({
           'in; margin: .6in} }'}
       </style>
       <div
-        className={'edition-pages'+(design.illuminated?' illuminated':'')}
+        className={'edition-pages' + (design.illuminated ? ' illuminated' : '')}
         style={
           {
             '--trim': design.width + 'in',
@@ -609,19 +739,31 @@ function Edition({
           } as CSSProperties
         }
       >
-        <header>
+        <header id="proof-0" tabIndex={-1}>
           <h2>{doc.title}</h2>
           <p>{design.byline}</p>
           <em>{design.dedication}</em>
         </header>
         {chapters.map((c, i) => (
-          <section key={c.id}>
+          <section key={c.id} id={'proof-' + (i + 1)} tabIndex={-1}>
             <small>Chapter {i + 1}</small>
             <h2>{c.title}</h2>
             <p>{c.body}</p>
           </section>
         ))}
       </div>
+      {designer === 'studio' && (
+        <footer className="proof-status">
+          <span>
+            {chapters.length} chapters ·{' '}
+            {chapters
+              .reduce((sum, c) => sum + words(c.body), 0)
+              .toLocaleString()}{' '}
+            words
+          </span>
+          <span>{summary(design)}</span>
+        </footer>
+      )}
     </div>
   )
 }
@@ -640,6 +782,7 @@ export default function Designs({
   const [retry, refresh] = useState(0)
   const [error, fail] = useState('')
   const [setup, start] = useState<Design>()
+  const [field, focusField] = useState<DesignField>()
   const [identity, show] = useState(false)
   const [remove, ask] = useState<Design>()
   const [removeError, warn] = useState('')
@@ -701,9 +844,16 @@ export default function Designs({
           (designId ? (
             current && state.doc ? (
               <Edition
-                design={canUse(author.edition) ? current : {...current,illuminated:false}}
+                design={
+                  canUse(author.edition)
+                    ? current
+                    : { ...current, illuminated: false }
+                }
                 doc={state.doc}
-                edit={() => start(current)}
+                edit={(target) => {
+                  focusField(target)
+                  start(current)
+                }}
                 back={() => go('/designs')}
               />
             ) : (
@@ -815,6 +965,7 @@ export default function Designs({
       </div>
       {state && setup && (
         <Setup
+          field={designId ? field : undefined}
           premium={canUse(author.edition)}
           books={state.books}
           initial={setup}

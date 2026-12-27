@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   Check, ChevronDown, Copy, Download, FileInput, MoreVertical, Pencil,
-  Plus, Search, SquarePen, Trash2, X,
+  Plus, Search, SquarePen, Trash2, UsersRound, X,
 } from 'lucide-react'
 import {
   api, message, newNovel, type Author, type BookCard, type RecordData,
@@ -11,6 +11,8 @@ import StudioNav from './StudioNav'
 import { useOpening } from './opening'
 import FirstWins from './home/FirstWins'
 import NewStory from './NewStory'
+import ExportNovel from './ExportNovel'
+import ShareNovel from './ShareNovel'
 import { exportSelection, readChapters, readCover, titleOf } from './libraryFiles'
 import './library.css'
 
@@ -40,6 +42,8 @@ export default function Library({
   const [search, setSearch] = useState('')
   const [genre, setGenre] = useState('')
   const [selected, setSelected] = useState<string[]>()
+  const [exportBook, setExport] = useState<BookCard>()
+  const [shareBook, setShare] = useState<BookCard>()
   const [dialog, setDialog] = useState<{action: Action; book?: BookCard}>()
   const [files, setFiles] = useState<File[]>([])
   const [cover, setCover] = useState<string>()
@@ -107,6 +111,15 @@ export default function Library({
     try {
       if (book && action === 'delete') {
         await api('novels/' + book.id + '?revision=' + book.revision, 'DELETE')
+      } else if (action==='import' && bundle) {
+        if(files.length!==1 || files[0].size>12*1024*1024)
+          throw new Error('Choose one CrosSTales bundle under 12 MB.')
+        const item=await files[0].text().then(text=>{try{return JSON.parse(text)}catch{return null}})
+        if(item?.format!=='CrosSTales'||item.version!==1||typeof item.document?.title!=='string')
+          throw new Error('This file is not a supported CrosSTales bundle.')
+        const created=await api<RecordData>('novels','POST',item.document)
+        open(created.id)
+        return
       } else {
         const title = String(values.get('title')).trim()
         if (!title) throw new Error('Give this novel a title.')
@@ -140,7 +153,8 @@ export default function Library({
     }
   }
 
-  const genres = [...new Set(books.flatMap(genresOf))].sort()
+  const genres = [...new Set(['Action','Adventure','Comedy','Drama','Fantasy','Historical','Horror','Mystery','Romance','Sci-Fi','Slice of Life','Sports','Thriller','Wuxia','Xianxia',...books.flatMap(genresOf)])].sort()
+  const bundle = files.some(file=>/\.crosstales$/i.test(file.name))
   const filtered = books.filter((b) =>
     (!genre || genresOf(b).includes(genre)) &&
     [b.title, b.genre, b.synopsis].join(' ').toLowerCase().includes(search.trim().toLowerCase()),
@@ -165,7 +179,7 @@ export default function Library({
         {loaded && <>
           <div className="library-controls">
             <label className="tool genre-filter">
-              <span aria-hidden>Genre</span>
+              <span aria-hidden>Genre:</span>
               <strong aria-hidden>{genre || 'All Genres'}</strong>
               <select aria-label="Filter by genre" title={genre || 'All Genres'} value={genre} onChange={(e) => {
                 setGenre(e.target.value)
@@ -253,7 +267,7 @@ export default function Library({
                       {b.volumes !== undefined && <span>Volumes <b>{b.volumes}</b></span>}
                     </span>
                     <span className="library-genres">{genresOf(b).map((g,i) => <span key={i}>{g}</span>)}</span>
-                    <span className="library-synopsis">{b.synopsis || 'No description'}</span>
+                    <span className="library-synopsis">{b.synopsis || 'No Description'}</span>
                     <span className="library-meta dates">
                       {b.created && <span>Created <time>{date(b.created)}</time></span>}
                       <span>Last activity <time>{date(b.changed)}</time></span>
@@ -261,6 +275,7 @@ export default function Library({
                   </span>
                   {selected && <span className="library-tick">{selected.includes(b.id) && <Check size={16}/>}</span>}
                 </button>
+                {!selected && <button className="library-export" title="Export Novel" aria-label={'Export Novel '+b.title} onClick={()=>setExport(b)}><Download size={17}/></button>}
                 {!selected && <details className="library-menu" onToggle={(e) => {
                   if (e.currentTarget.open) menu.current = e.currentTarget
                 }} onKeyDown={(e) => {
@@ -273,6 +288,7 @@ export default function Library({
                   <div>
                     <button onClick={() => begin('edit', b)}><Pencil size={15}/>Edit novel</button>
                     <button onClick={() => begin('copy', b)}><Copy size={15}/>Duplicate</button>
+                    <button onClick={() => { if (menu.current) menu.current.open = false; setShare(b) }}><UsersRound size={15}/>Share</button>
                     <button aria-label={'Delete ' + b.title} onClick={() => begin('delete', b)}>
                       <Trash2 size={15}/>Delete</button>
                   </div>
@@ -286,11 +302,14 @@ export default function Library({
                 (filtered.length === 1 ? ' novel' : ' novels')
               : 'No novels match your search.'}
           </p>}
+          <p className="library-lost">Deleted a novel? <a href="/profile?tab=lost-library">Find it in the Lost Library</a></p>
           {!selected && <button className="add-chapter" aria-label="+ New novel"
             title="New novel" onClick={() => begin('new')}><Plus size={32} /></button>}
           {!!books.length && <FirstWins />}
         </>}
       </div>
+      {shareBook && <ShareNovel book={shareBook} close={()=>setShare(undefined)}/>}
+      {exportBook && <ExportNovel book={exportBook} close={()=>setExport(undefined)}/>}
       {action === 'new' ? (
         <NewStory save={save} busy={busy} error={error} setCover={setCover}
           close={closeDialog} startImport={() => begin('import')} />
@@ -302,18 +321,18 @@ export default function Library({
               <p>This moves the novel and its contents to the Lost Library for {plan.name === 'Wanderer' ? 7 : 30} days. Restore it from your profile while space is available.</p>
             ) : <>
               {action === 'import' && <label>
-                Text files
-                <input type="file" multiple required accept=".txt,.md" onChange={(e) => {
+                Text files or CrosSTales bundle
+                <input type="file" multiple required accept=".txt,.md,.crosstales" onChange={(e) => {
                   const next = Array.from(e.target.files || []).sort((a, b) =>
                     a.name.localeCompare(b.name, undefined, { numeric: true }))
                   setFiles(next)
                   if (titleField.current && next.length && !titleField.current.value)
                     titleField.current.value = titleOf(next[0])
                 }}/>
-                <small>Each UTF-8 .txt or .md file becomes a plain-text chapter, sorted by file name.</small>
+                <small>{bundle?'The selected content will open as a new novel. Existing books are kept.':'Choose one .crosstales bundle or a set of UTF-8 .txt or .md files. Text files become chapters in file name order.'}</small>
                 {files.length > 0 && <small>{files.map(titleOf).join(' → ')}</small>}
               </label>}
-              <label>Novel title
+              {!bundle && <><label>Novel title
                 <input name="title" ref={titleField} autoFocus required maxLength={240}
                   defaultValue={action === 'copy' ? book?.title.slice(0, 233) + ' (copy)' : book?.title}/>
               </label>
@@ -341,7 +360,7 @@ export default function Library({
               {cover && <div className="flex items-center gap-4">
                 <img src={cover} width="68" alt="Cover preview"/>
                 <button type="button" className="text-link" onClick={() => setCover(undefined)}>Remove cover</button>
-              </div>}
+              </div>}</>}
             </>}
             {error && <p className="error" role="alert">{error}</p>}
             <div className="actions">

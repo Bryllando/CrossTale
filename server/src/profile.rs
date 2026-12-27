@@ -61,6 +61,10 @@ pub async fn save(
     }).await
 }
 
+const DESIGNS: [&str; 5] = ["classic", "antique", "scrapbook", "celestial", "botanical"];
+const COLORS: [&str; 8] = [
+    "chestnut", "oxblood", "forest", "midnight", "plum", "teal", "charcoal", "rose",
+];
 pub fn validate_card(db: &Connection, user: i64, data: &Value) -> Result<()> {
     let username = data["username"].as_str().unwrap_or("");
     let visibility = data["visibility"].as_str().unwrap_or("private");
@@ -69,6 +73,14 @@ pub fn validate_card(db: &Connection, user: i64, data: &Value) -> Result<()> {
         || data.get("pronouns").is_some_and(|v| !v.is_string())
         || data.get("requests").is_some_and(|v| !v.is_boolean())
         || data.get("genres").is_some_and(|v| !v.is_array())
+        || data.get("banner").is_some_and(|v| {
+            !v.as_str()
+                .is_some_and(|s| s.is_empty() || s.starts_with("data:image/webp;base64,"))
+        })
+        || data.get("cover").is_some_and(|c| {
+            !c["design"].as_str().is_some_and(|d| DESIGNS.contains(&d))
+                || !c["color"].as_str().is_some_and(|d| COLORS.contains(&d))
+        })
         || (!username.is_empty()
             && (!(3..=30).contains(&username.len())
                 || !username
@@ -110,6 +122,23 @@ fn find(db: &Connection, username: &str) -> Result<Option<(i64, Value)>> {
     record
         .map(|(id, s)| Ok((id, serde_json::from_str(&s).map_err(Error::internal)?)))
         .transpose()
+}
+#[derive(Deserialize)]
+pub struct Handle {
+    name: String,
+}
+/// Lets the form warn early. Saving still checks inside its own transaction.
+pub async fn username(
+    State(app): State<App>,
+    headers: HeaderMap,
+    Query(q): Query<Handle>,
+) -> Result<Json<Value>> {
+    app.query(move |db| {
+        let user = auth::owner(db, &headers)?;
+        let taken = find(db, &q.name)?.is_some_and(|(id, _)| id != user);
+        Ok(Json(json!({ "free": !taken })))
+    })
+    .await
 }
 fn visible_card(db: &Connection, author: i64, card: &Value, state: &str) -> Result<Value> {
     let visible =
