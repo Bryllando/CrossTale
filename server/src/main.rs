@@ -6,6 +6,7 @@ mod providers;
 mod profile;
 mod preferences;
 mod studio;
+mod words;
 
 use axum::{
     extract::{DefaultBodyLimit, Request},
@@ -182,6 +183,8 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         .route("/shared/{id}", get(novels::sharing::open).post(novels::sharing::note))
         .route("/studio/{kind}", get(studio::list).put(studio::save))
         .route("/studio/{kind}/{id}/{revision}", axum::routing::delete(studio::remove))
+        .route("/words", post(words::read))
+        .route("/words/{word}", get(words::look_up))
         .route("/onboarding", post(novels::onboard).put(novels::save_step))
         .route("/home", get(novels::home).put(novels::layout))
         .route("/home/pause", axum::routing::put(novels::pause))

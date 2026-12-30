@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode, type RefObject } from 'react'
-import { ArrowDown, ArrowUp, Plus, Scissors, Trash2, X } from 'lucide-react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode, type RefObject, type SyntheticEvent } from 'react'
+import { ArrowDown, ArrowUp, BookA, Plus, Scissors, Trash2, X } from 'lucide-react'
 import { type Chapter, type Character, type Scene, words } from './model'
 import {
   beats,
@@ -15,6 +15,8 @@ import {
 import './scenes.css'
 import { Dialog } from './shared'
 import { WritingToolbar, useWritingStyle } from './WritingToolbar'
+
+const WordHelper = lazy(() => import('./words/WordHelper'))
 
 type Operation = 'convert' | 'split' | 'add' | 'merge' | 'delete' | 'flatten'
 export default function SceneEditor({
@@ -41,6 +43,9 @@ export default function SceneEditor({
   const [focus, setFocus] = useState(false)
   const [operation, setOperation] = useState<Operation>()
   const [busy, setBusy] = useState(false)
+  const [helping, setHelping] = useState(false)
+  const [picked, setPicked] = useState('')
+  const helpButton = useRef<HTMLButtonElement>(null)
   const [selection, setSelection] = useState<{
     id: string
     start: number
@@ -57,6 +62,7 @@ export default function SceneEditor({
     setSelected(id)
     setPanel(true)
     setSelection(undefined)
+    setPicked('')
     const url = new URL(location.href)
     url.searchParams.set('scene', id)
     window.history.replaceState(window.history.state, '', url)
@@ -84,10 +90,24 @@ export default function SceneEditor({
     const next = scenes.map((s) => (s.id === id ? { ...s, ...patch } : s))
     update(contents(next), patch.body !== undefined)
   }
-  function insertText(command: string) {
-    const box = current
+  const field = () =>
+    current
       ? document.getElementById('scene-' + current.id)?.querySelector('textarea')
       : canvas.current
+  /** Changes part of the manuscript, then selects the new text or the range given. */
+  function swap(start: number, end: number, text: string, select = [start, start + text.length]) {
+    const box = field()
+    if (!box) return
+    box.focus()
+    box.setSelectionRange(start, end)
+    // Typed in rather than set as a value, so Ctrl+Z can undo it.
+    document.execCommand('insertText', false, text)
+    box.setSelectionRange(select[0], select[1])
+    // A selection made by code does not reach onSelect.
+    setPicked(pickedWord(box))
+  }
+  function insertText(command: string) {
+    const box = field()
     if (!box) return
     const from = box.selectionStart
     const to = box.selectionEnd
@@ -98,17 +118,37 @@ export default function SceneEditor({
       : command === 'lower' ? original.toLowerCase()
       : command === 'quote' ? '“' + original + '”'
       : command
-    const body = box.value.slice(0, start) + text + box.value.slice(to)
-    if (body !== box.value) {
-      if (current) changeScene(current.id, { body })
-      else update({ body })
-    }
+    const end = start + text.length
+    swap(start, to, text, command === 'quote' ? [start + 1, end - 1] : [replace ? start : end, end])
+  }
+  /** The selection when it is short enough to be a word. A longer one must not be replaced by one. */
+  const pickedWord = (box: HTMLTextAreaElement) => {
+    const text = box.value.slice(box.selectionStart, box.selectionEnd)
+    return text.length > 60 || text.includes('\n') ? '' : text.trim()
+  }
+  const pick = (e: SyntheticEvent<HTMLTextAreaElement>) => setPicked(pickedWord(e.currentTarget))
+  function placeWord(word: string) {
+    const box = field()
+    if (!box) return
+    const old = pickedWord(box)
+    const capital = !!old && old[0] !== old[0].toLowerCase()
+    const space = !old && /[^\s“‘"'(—-]$/.test(box.value.slice(0, box.selectionEnd))
+    const text = (space ? ' ' : '') + (capital ? word[0].toUpperCase() + word.slice(1) : word)
+    // A double-click can also select the space after the word.
+    const start = old ? box.value.indexOf(old, box.selectionStart) : box.selectionEnd
+    const blank = start + text.indexOf('___')
+    swap(start, start + old.length, text, text.includes('___') ? [blank, blank + 3] : undefined)
+  }
+  function showText(start: number, end: number) {
+    const box = field()
+    if (!box) return
+    // Focusing again scrolls to the cursor, but not to a longer selection.
     box.focus()
-    requestAnimationFrame(() => {
-      const end = start + text.length
-      if (command === 'quote') box.setSelectionRange(start + 1, end - 1)
-      else box.setSelectionRange(replace ? start : end, end)
-    })
+    box.setSelectionRange(start, start)
+    box.blur()
+    box.focus()
+    box.setSelectionRange(start, end)
+    setPicked(pickedWord(box))
   }
   function move(step: number) {
     const next = reorderScenes(scenes, index, index + step)
@@ -201,8 +241,32 @@ export default function SceneEditor({
   return (
     <>
       <WritingToolbar writing={writing} insert={insertText}>
+        <button
+          ref={helpButton}
+          className="writer-command"
+          aria-expanded={helping}
+          onClick={() => setHelping(!helping)}
+        >
+          <BookA size={14} />
+          Words
+        </button>
         {tools}
       </WritingToolbar>
+      {helping && (
+        <Suspense>
+          <WordHelper
+            picked={picked}
+            text={current?.body ?? chapter.body}
+            place={placeWord}
+            show={showText}
+            swap={swap}
+            close={() => {
+              setHelping(false)
+              helpButton.current?.focus()
+            }}
+          />
+        </Suspense>
+      )}
       {!current ? (
         <>
           <div className="scene-tools">
@@ -229,6 +293,7 @@ export default function SceneEditor({
             style={writing.style}
             placeholder={chapter.description || 'Begin your chapter…'}
             value={chapter.body}
+            onSelect={pick}
             onChange={(e) => update({ body: e.target.value })}
           />
         </>
@@ -255,7 +320,7 @@ export default function SceneEditor({
               Add scene
             </button>
           </div>
-          <div className={'scene-workspace' + (panel ? ' with-details' : '')}>
+          <div className={'scene-workspace' + (panel && !helping ? ' with-details' : '')}>
             <div className="scene-draft">
               {scenes.map((s) => (
                 <section
@@ -285,6 +350,7 @@ export default function SceneEditor({
                       window.history.replaceState(window.history.state, '', url)
                     }}
                     onSelect={(e) => {
+                      pick(e)
                       const { selectionStart: start, selectionEnd: end } =
                         e.currentTarget
                       setSelection(
@@ -308,7 +374,7 @@ export default function SceneEditor({
                 </section>
               ))}
             </div>
-            {panel && (
+            {panel && !helping && (
               <aside className="scene-details" aria-label="Scene details">
                 <header>
                   <strong>Scene details</strong>

@@ -14,6 +14,7 @@ A walnut journal opens to the sign-in page. From there, an illustrated map guide
 
 - **Plan the story.** Arrange chapters into volumes, track characters and locations, and connect notes, images and scenes on a moodboard.
 - **Write and revise.** Draft one scene at a time, change the reading order, and compare saved drafts before restoring an earlier version.
+- **Find the right word.** Look up any word while writing, see related words, keep favorites, and pick new words out of a pasted page. The dictionary works without another website.
 - **Design the book.** Choose chapters, page size, typeface and byline. Preview the layout, print to PDF or export the manuscript as Word, EPUB or plain text.
 
 ## What I tested with REA
@@ -46,4 +47,6 @@ Open [the local studio](http://127.0.0.1:8787/studio) and create a local account
 
 **Back up your writing separately.** This repository includes the source, dependency lockfiles, database schema and tests. Accounts and manuscripts live in `data/crosstales.sqlite3` by default. Stop the server before copying or restoring the `data/` directory. Keep that directory and any local environment files private.
 
-To check a restored copy, run `npm run test:chapters` for chapter and scene behavior, `npm run test:api` for the local API, and `node scripts/rust.mjs test` for Rust tests.
+**The dictionary comes with the repository.** `server/dictionary.sqlite3` holds about 127,000 words with their meanings, so a fresh clone needs no download. It contains no personal data. The words a writer saves are part of their account in `data/`. Sources and licenses are in [server/dictionary-credits.md](server/dictionary-credits.md). To take a newer dictionary, run `npm run build:dictionary` with Node.js 22.13 or newer.
+
+To check a restored copy, run `npm run test:chapters` for chapter and scene behavior, `npm run test:api` for the local API and dictionary, and `node scripts/rust.mjs test` for Rust tests.

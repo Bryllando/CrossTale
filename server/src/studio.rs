@@ -9,7 +9,7 @@ use uuid::Uuid;
 
 fn kind_ok(kind: &str) -> Result<()> {
     match kind {
-        "designs" | "notes" | "author" | "goals" => Ok(()),
+        "designs" | "notes" | "author" | "goals" | "words" => Ok(()),
         _ => Err(Error::bad("Unknown studio collection.")),
     }
 }
@@ -69,6 +69,7 @@ pub async fn save(
                     .is_some_and(|s| s.is_empty() || s.starts_with("data:image/webp;base64,"))
         }
         "notes" => named("title") && short("body", 100000) && short("status", 30),
+        "words" => named("word") && short("meaning", 500),
         // Daily and monthly word targets live with the desk settings instead.
         "goals" => {
             let day = |key: &str| {

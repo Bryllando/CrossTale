@@ -1,0 +1,244 @@
+.word-panel {
+  position: fixed;
+  inset: 0 46px 0 auto;
+  z-index: 4;
+  width: 330px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.85rem 0.85rem 0;
+  border-left: 1px solid #7950343d;
+  background: #f7d59e;
+  color: #372516;
+  font: 0.8rem/1.5 var(--font-sans);
+}
+/* Room beside the page, so the panel never covers the words. */
+.chapter-layout:has(.word-panel) {
+  padding-right: 330px;
+}
+.focused .word-panel {
+  right: 0;
+}
+.word-panel header,
+.word-panel li > div {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.word-panel header strong {
+  margin-right: auto;
+  font-size: 0.95rem;
+}
+.word-panel button {
+  min-height: 30px;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.45rem;
+  cursor: pointer;
+}
+.word-panel button:hover {
+  background: #7744201f;
+}
+.word-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.2rem;
+  border-radius: 0.6rem;
+  background: #77442017;
+}
+.word-tabs button {
+  flex: auto;
+  padding-inline: 0.4rem;
+  white-space: nowrap;
+}
+.word-tabs button[aria-pressed='true'] {
+  background: #ffefcf;
+  font-weight: 600;
+}
+.word-body,
+.word-mine {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.word-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 0.2rem 0.2rem 1.2rem;
+}
+.word-body :is(input, textarea) {
+  width: 100%;
+  padding: 0.6rem 0.65rem;
+  border: 1px solid #79503466;
+  border-radius: 0.45rem;
+  background: #ffefcf;
+  color: inherit;
+}
+.word-body h4 {
+  margin: 0 0 0.35rem;
+  font: 600 0.86rem var(--font-sans);
+}
+.word-body p {
+  color: #5d3d28;
+}
+.word-lists {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.word-panel :is(.word-lists button, li button, .word-entry button) {
+  border: 1px solid #79503459;
+  background: #ffefcf;
+}
+.word-panel :is(.word-lists button, li button, .word-entry button):hover {
+  background: #ffe2ac;
+}
+.word-panel .word-back,
+.word-add {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  gap: 0.35rem;
+}
+.word-panel .word-back {
+  margin: -0.4rem 0 -0.4rem -0.5rem;
+}
+.word-panel :is(.word-add, .word-credit a, [role='alert'] button, strong button) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.word-panel .word-mine strong button {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.word-entry {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid #79503433;
+}
+.word-entry > div {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.word-entry strong {
+  font-size: 1rem;
+}
+.word-entry ol {
+  display: grid;
+  gap: 0.2rem;
+}
+.word-entry li {
+  gap: 0.3rem;
+}
+.word-panel :is(.word-entry, li) > div > small {
+  margin-right: auto;
+  padding: 0.05rem 0.45rem;
+  border-radius: 1rem;
+  background: #7744201f;
+}
+.word-panel li > div > strong:has(+ small) {
+  margin-right: 0;
+}
+.word-panel li > .word-lists {
+  gap: 0.25rem;
+  margin-top: 0.2rem;
+}
+.word-entry .word-lists b {
+  width: 100%;
+  font-size: 0.74rem;
+}
+.word-entry .word-lists button {
+  min-height: 26px;
+  padding: 0.1rem 0.5rem;
+}
+.word-credit {
+  margin-top: 0.4rem;
+  font-size: 0.72rem;
+}
+.word-panel button[aria-pressed='true'] svg {
+  color: #9a5a12;
+}
+.word-panel button:disabled {
+  opacity: 0.6;
+}
+.word-body details {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #79503440;
+  border-radius: 0.6rem;
+}
+.word-body summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.word-body form {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0.6rem 0;
+}
+.word-body label {
+  display: grid;
+  gap: 0.25rem;
+}
+.word-body form > button {
+  border: 1px solid #79503459;
+  background: #ffefcf;
+}
+.word-body ul {
+  margin-top: 0.35rem;
+}
+.word-body li {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid #79503433;
+  overflow-wrap: anywhere;
+}
+.word-body li strong {
+  margin-right: auto;
+  font-size: 0.88rem;
+}
+.word-body li strong svg {
+  display: inline;
+  margin: 0 0.3rem;
+}
+.word-body li button {
+  flex: none;
+}
+.word-body q {
+  quotes: none;
+  font: italic 0.9rem/1.5 Georgia, serif;
+}
+.word-body s {
+  color: #7a5236;
+}
+@media (max-width: 900px) {
+  /* "Show" brings the line above the panel. */
+  :root:has(.word-panel) {
+    scroll-padding-bottom: calc(46dvh + 70px);
+  }
+  .word-panel {
+    inset: auto 46px 0 0;
+    width: auto;
+    height: 46dvh;
+    border-left: 0;
+    border-top: 1px solid #79503466;
+    box-shadow: 0 -6px 20px #582c1426;
+  }
+  .chapter-layout:has(.word-panel) {
+    padding: 0 0 46dvh;
+  }
+}
+@media (max-width: 650px) {
+  .word-panel {
+    inset: auto 0 54px;
+  }
+  .focused .word-panel {
+    bottom: 0;
+  }
+}

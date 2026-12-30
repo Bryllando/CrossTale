@@ -12,6 +12,8 @@ data/
 *.sqlite-*
 *.sqlite3
 *.sqlite3-*
+# Word meanings only. Accounts and manuscripts stay in data/, which is never committed.
+!server/dictionary.sqlite3
 *.db
 *.db-*
 *.pem
